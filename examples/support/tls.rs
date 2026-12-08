@@ -1,5 +1,5 @@
 //! Checked-in test identities for the interoperability example; never production credentials.
-use mcp_rs::transport::websocket::tokio_rustls::rustls::{
+use mote_rs::transport::websocket::tokio_rustls::rustls::{
     self,
     pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
 };

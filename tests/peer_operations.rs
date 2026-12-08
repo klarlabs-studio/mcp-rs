@@ -1,7 +1,7 @@
 //! Request-bound progress and dynamic registry notification integration.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::protocol::ClientServiceExt as _;
-use mcp_rs::{
+use mote_rs::protocol::ClientServiceExt as _;
+use mote_rs::{
     Server, Session,
     model::*,
     protocol::{ClientHandler, RoleClient, ServiceExt, service::NotificationContext},
@@ -51,12 +51,12 @@ async fn progress_keeps_numeric_tokens_and_monotonic_order() {
             session
                 .progress(1.0, Some(3.0), Some("first".into()))
                 .await
-                .map_err(|e| mcp_rs::ToolError::new(e.to_string()))?;
+                .map_err(|e| mote_rs::ToolError::new(e.to_string()))?;
             session
                 .clone()
                 .progress(0.5, Some(3.0), None)
                 .await
-                .map_err(|e| mcp_rs::ToolError::new(e.to_string()))?;
+                .map_err(|e| mote_rs::ToolError::new(e.to_string()))?;
             Ok(ctx.meta.get_progress_token())
         })
         .unwrap();
@@ -70,7 +70,7 @@ async fn progress_keeps_numeric_tokens_and_monotonic_order() {
     let client = rec
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -108,7 +108,7 @@ async fn live_registry_change_notifications_arrive_at_the_selected_peer() {
             registry
                 .notify_changed(&ctx.peer)
                 .await
-                .map_err(|e| mcp_rs::ToolError::new(e.to_string()))?;
+                .map_err(|e| mote_rs::ToolError::new(e.to_string()))?;
             Ok("done")
         })
         .unwrap();
@@ -123,7 +123,7 @@ async fn live_registry_change_notifications_arrive_at_the_selected_peer() {
     let client = rec
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -167,7 +167,7 @@ impl ClientHandler for Interactive {
     async fn create_elicitation(
         &self,
         _: ElicitRequestParams,
-        _: mcp_rs::protocol::service::RequestContext<RoleClient>,
+        _: mote_rs::protocol::service::RequestContext<RoleClient>,
     ) -> Result<ElicitResult, ErrorData> {
         Ok(ElicitResult::new(ElicitationAction::Accept)
             .with_content(serde_json::json!({"name":"Felix"})))
@@ -179,7 +179,7 @@ struct Answer {
     name: String,
 }
 #[cfg(feature = "elicitation")]
-impl mcp_rs::protocol::service::ElicitationSafe for Answer {}
+impl mote_rs::protocol::service::ElicitationSafe for Answer {}
 #[cfg(feature = "elicitation")]
 #[tokio::test]
 async fn typed_elicitation_round_trips_through_the_client_handler() {
@@ -190,7 +190,7 @@ async fn typed_elicitation_round_trips_through_the_client_handler() {
             let answer = Session::from_context(&ctx)
                 .elicit::<Answer>("Your name?")
                 .await
-                .map_err(|e| mcp_rs::ToolError::new(e.to_string()))?;
+                .map_err(|e| mote_rs::ToolError::new(e.to_string()))?;
             Ok(answer.map(|answer| answer.name).unwrap_or_default())
         })
         .unwrap();
@@ -202,7 +202,7 @@ async fn typed_elicitation_round_trips_through_the_client_handler() {
     let client = Interactive
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -220,7 +220,7 @@ async fn typed_elicitation_round_trips_through_the_client_handler() {
 #[cfg(feature = "elicitation")]
 #[tokio::test]
 async fn modern_elicitation_requires_explicit_request_form_capability() {
-    use mcp_rs::protocol::{ClientLifecycleMode, ClientServiceExt};
+    use mote_rs::protocol::{ClientLifecycleMode, ClientServiceExt};
     for capabilities in [
         ClientCapabilities::default(),
         ClientCapabilities::builder().enable_elicitation().build(),
@@ -233,7 +233,7 @@ async fn modern_elicitation_requires_explicit_request_form_capability() {
                     .elicit::<Answer>("Name?")
                     .await
                     .map(|answer| answer.map(|answer| answer.name).unwrap_or_default())
-                    .map_err(|error| mcp_rs::ToolError::new(error.to_string()))
+                    .map_err(|error| mote_rs::ToolError::new(error.to_string()))
             })
             .unwrap();
         let (client_io, server_io) = tokio::io::duplex(65536);
@@ -267,7 +267,7 @@ async fn modern_elicitation_requires_explicit_request_form_capability() {
 
 #[tokio::test]
 async fn concurrent_progress_increases_at_large_values_and_rejects_overflow() {
-    use mcp_rs::{ToolError, protocol::service::ServiceError};
+    use mote_rs::{ToolError, protocol::service::ServiceError};
     let mut server = Server::new("large-progress", "1");
     server
         .tool("work")
@@ -322,7 +322,7 @@ async fn concurrent_progress_increases_at_large_values_and_rejects_overflow() {
     let client = rec
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )

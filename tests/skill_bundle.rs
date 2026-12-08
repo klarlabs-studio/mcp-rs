@@ -1,7 +1,7 @@
 //! Integration tests for bounded Agent Skills bundles and discovery index models.
 #![allow(clippy::unwrap_used)]
 
-use mcp_rs::skills::{
+use mote_rs::skills::{
     MAX_SKILL_FILE_BYTES, MAX_SKILL_FILES, SkillBundle, SkillError, SkillIndex, SkillIndexEntry,
     SkillIndexType,
 };

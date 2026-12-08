@@ -1,7 +1,7 @@
 //! Packed skill snapshot limits, file handling, registration, and wire behavior.
 #![allow(clippy::unwrap_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Server,
     skills::{MAX_SKILL_ARCHIVE_BYTES, SkillArchive, SkillArchiveFormat, SkillBundle, SkillError},
 };
@@ -172,8 +172,8 @@ fn conflicts_roll_back_index_resources_and_cross_kind_namespaces() {
 #[cfg(feature = "client")]
 mod wire {
     use super::*;
-    use mcp_rs::protocol::ServiceExt as _;
-    use mcp_rs::{
+    use mote_rs::protocol::ServiceExt as _;
+    use mote_rs::{
         Client, Middleware,
         skills::{SKILLS_EXTENSION_ID, SkillIndexType},
     };
@@ -224,7 +224,7 @@ mod wire {
             serde_json::to_value(
                 client
                     .peer()
-                    .discover(mcp_rs::model::RequestMetaObject::new())
+                    .discover(mote_rs::model::RequestMetaObject::new())
                     .await
                     .unwrap()
             )
@@ -285,7 +285,7 @@ mod wire {
         server.register_skill_archive(archive("visible")).unwrap();
         server.register_skill_archive(archive("hidden")).unwrap();
         let server = server.with_visibility_policy(|_, target| match target {
-            mcp_rs::VisibilityTarget::Resource { uri, .. } => !uri.contains("hidden"),
+            mote_rs::VisibilityTarget::Resource { uri, .. } => !uri.contains("hidden"),
             _ => true,
         });
         let live = server.into_live();

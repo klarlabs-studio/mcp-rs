@@ -8,14 +8,6 @@
 mod modern;
 #[cfg(feature = "webhooks")]
 pub mod webhook;
-#[cfg(any(feature = "stdio", feature = "http"))]
-use mcp_protocol::ServerHandler;
-#[cfg(feature = "stdio")]
-use mcp_protocol::ServiceExt;
-#[cfg(feature = "http")]
-use mcp_protocol::transport::streamable_http_server::{
-    StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
-};
 #[cfg(any(
     feature = "stdio",
     feature = "http",
@@ -23,6 +15,14 @@ use mcp_protocol::transport::streamable_http_server::{
     feature = "grpc"
 ))]
 use modern::{Compatible, Modern};
+#[cfg(any(feature = "stdio", feature = "http"))]
+use mote_rs_protocol::ServerHandler;
+#[cfg(feature = "stdio")]
+use mote_rs_protocol::ServiceExt;
+#[cfg(feature = "http")]
+use mote_rs_protocol::transport::streamable_http_server::{
+    StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
+};
 #[cfg(any(feature = "stdio", feature = "http"))]
 use tokio_util::sync::CancellationToken;
 
@@ -36,7 +36,7 @@ pub enum TransportError {
     /// The SDK could not initialize the stdio connection.
     #[cfg(feature = "stdio")]
     #[error(transparent)]
-    Initialize(Box<mcp_protocol::service::ServerInitializeError>),
+    Initialize(Box<mote_rs_protocol::service::ServerInitializeError>),
     /// An SDK background task failed.
     #[error(transparent)]
     Task(#[from] tokio::task::JoinError),
@@ -58,7 +58,7 @@ pub async fn serve_stdio<H: ServerHandler>(
     serve_stdio_with_max_message_size(
         server,
         shutdown,
-        mcp_protocol::transport::async_rw::DEFAULT_MAX_MESSAGE_SIZE,
+        mote_rs_protocol::transport::async_rw::DEFAULT_MAX_MESSAGE_SIZE,
     )
     .await
 }
@@ -77,8 +77,8 @@ pub async fn serve_stdio_compatible<H: ServerHandler>(
     server: H,
     shutdown: CancellationToken,
 ) -> Result<(), TransportError> {
-    let (read, write) = mcp_protocol::transport::stdio();
-    let transport = mcp_protocol::transport::async_rw::AsyncRwTransport::new(read, write);
+    let (read, write) = mote_rs_protocol::transport::stdio();
+    let transport = mote_rs_protocol::transport::async_rw::AsyncRwTransport::new(read, write);
     let running = tokio::select! {
         biased;
         _ = shutdown.cancelled() => return Ok(()),
@@ -94,7 +94,7 @@ pub async fn serve_stdio_compatible<H: ServerHandler>(
             completion.await?
         },
     };
-    if let mcp_protocol::service::QuitReason::JoinError(error) = reason {
+    if let mote_rs_protocol::service::QuitReason::JoinError(error) = reason {
         return Err(error.into());
     }
     Ok(())
@@ -113,12 +113,13 @@ pub async fn serve_stdio_with_max_message_size<H: ServerHandler>(
     shutdown: CancellationToken,
     max_message_size: usize,
 ) -> Result<(), TransportError> {
-    let (read, write) = mcp_protocol::transport::stdio();
-    let transport = mcp_protocol::transport::async_rw::AsyncRwTransport::new_with_max_message_size(
-        read,
-        write,
-        max_message_size,
-    );
+    let (read, write) = mote_rs_protocol::transport::stdio();
+    let transport =
+        mote_rs_protocol::transport::async_rw::AsyncRwTransport::new_with_max_message_size(
+            read,
+            write,
+            max_message_size,
+        );
     let running = tokio::select! {
         biased;
         _ = shutdown.cancelled() => return Ok(()),
@@ -134,7 +135,7 @@ pub async fn serve_stdio_with_max_message_size<H: ServerHandler>(
             completion.await?
         },
     };
-    if let mcp_protocol::service::QuitReason::JoinError(error) = reason {
+    if let mote_rs_protocol::service::QuitReason::JoinError(error) = reason {
         return Err(error.into());
     }
     Ok(())
@@ -253,8 +254,8 @@ pub async fn serve_http_with_config<H: ServerHandler + Clone>(
 }
 
 #[cfg(feature = "stdio")]
-impl From<mcp_protocol::service::ServerInitializeError> for TransportError {
-    fn from(error: mcp_protocol::service::ServerInitializeError) -> Self {
+impl From<mote_rs_protocol::service::ServerInitializeError> for TransportError {
+    fn from(error: mote_rs_protocol::service::ServerInitializeError) -> Self {
         Self::Initialize(Box::new(error))
     }
 }
@@ -268,8 +269,8 @@ pub mod grpc;
 pub mod websocket;
 
 #[cfg(any(feature = "websocket", feature = "grpc"))]
-async fn wait_session<H: mcp_protocol::Service<mcp_protocol::RoleServer>>(
-    running: mcp_protocol::service::RunningService<mcp_protocol::RoleServer, H>,
+async fn wait_session<H: mote_rs_protocol::Service<mote_rs_protocol::RoleServer>>(
+    running: mote_rs_protocol::service::RunningService<mote_rs_protocol::RoleServer, H>,
     shutdown: tokio_util::sync::CancellationToken,
 ) -> Result<(), tokio::task::JoinError> {
     let cancel = running.cancellation_token();
@@ -279,7 +280,7 @@ async fn wait_session<H: mcp_protocol::Service<mcp_protocol::RoleServer>>(
         result = &mut waiting => result?,
         _ = shutdown.cancelled() => { cancel.cancel(); waiting.await? }
     };
-    if let mcp_protocol::service::QuitReason::JoinError(error) = reason {
+    if let mote_rs_protocol::service::QuitReason::JoinError(error) = reason {
         return Err(error);
     }
     Ok(())

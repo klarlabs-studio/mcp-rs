@@ -1,5 +1,5 @@
 //! Real pinned-Go prompt/resource MRTR adapter probe.
-use mcp_rs::{
+use mote_rs::{
     client::go_mrtr::{Client, Config},
     model::*,
 };

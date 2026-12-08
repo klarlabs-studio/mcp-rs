@@ -3,8 +3,8 @@
 #![allow(clippy::unwrap_used)]
 
 #[cfg(all(unix, feature = "client-stdio"))]
-use mcp_rs::protocol::transport::Transport;
-use mcp_rs::{
+use mote_rs::protocol::transport::Transport;
+use mote_rs::{
     Client, Server,
     protocol::{RoleClient, RoleServer, ServiceExt, transport::async_rw::AsyncRwTransport},
 };
@@ -134,7 +134,7 @@ async fn child_stdout_limit_is_applied_at_exact_boundary() {
             let mut command = tokio::process::Command::new("sh");
             // Fixed fixture data; no user content or shell interpolation.
             command.arg("-c").arg("printf '%s\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[]}}'; read unused");
-            let (mut transport, _) = mcp_rs::protocol::transport::TokioChildProcess::builder(command).max_message_size(limit).spawn().unwrap();
+            let (mut transport, _) = mote_rs::protocol::transport::TokioChildProcess::builder(command).max_message_size(limit).spawn().unwrap();
             assert_eq!(transport.receive().await.is_some(), limit == response.len());
             transport.close().await.unwrap();
         }

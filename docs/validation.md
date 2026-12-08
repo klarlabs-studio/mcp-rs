@@ -930,7 +930,7 @@ No external Go conformance runner was rerun for this native milestone.
 
 ## Independent protocol engine — 2026-10-23
 
-The framework now uses `crates/mcp-protocol`, an attributed source fork of rmcp
+The framework now uses `crates/mote-rs-protocol`, an attributed source fork of rmcp
 3.5.1 maintained in this workspace. The upstream license and source commit are
 preserved in [UPSTREAM.md](../UPSTREAM.md). This is source ownership, not a
 clean-room rewrite. Cargo metadata verifies that neither `rmcp` nor `rmcp-macros`

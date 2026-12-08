@@ -1,6 +1,6 @@
 //! Enforce the framework protocol policy for caller-provided SDK handlers too.
 use crate::{Context, model::*};
-use mcp_protocol::{
+use mote_rs_protocol::{
     ErrorData, RoleServer, ServerHandler,
     service::{NotificationContext, SubscriptionContext},
 };
@@ -221,7 +221,7 @@ impl<H: ServerHandler> ServerHandler for Compatible<H> {
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
-    use mcp_protocol::{ClientLifecycleMode, ClientServiceExt, ServiceExt};
+    use mote_rs_protocol::{ClientLifecycleMode, ClientServiceExt, ServiceExt};
     struct SdkHandler;
     impl ServerHandler for SdkHandler {
         fn get_info(&self) -> ServerConfig {

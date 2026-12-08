@@ -1,7 +1,7 @@
 //! Bounded modern discovery and cancellation of owned transports.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, ClientError, Server,
     protocol::{
         RoleClient, ServiceExt,

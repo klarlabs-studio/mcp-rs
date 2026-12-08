@@ -1038,63 +1038,22 @@ dependencies = [
 
 [[package]]
 name = "klarlabs-mcp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
- "arc-swap",
- "axum",
- "base64 0.22.1",
- "bytes",
- "futures-util",
- "jsonschema",
- "klarlabs-mcp-protocol",
- "prost",
- "regex",
- "reqwest",
+ "mote-rs",
  "schemars",
  "serde",
  "serde_json",
- "sha2",
- "thiserror",
  "tokio",
- "tokio-rustls",
- "tokio-stream",
- "tokio-tungstenite",
- "tokio-util",
- "tonic",
- "tonic-prost",
- "tracing",
 ]
 
 [[package]]
 name = "klarlabs-mcp-protocol"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
- "async-trait",
- "base64 0.23.1",
- "bytes",
- "chrono",
- "futures",
- "http",
- "http-body",
- "http-body-util",
- "indexmap",
- "pastey",
- "pin-project-lite",
- "process-wrap",
- "rand 0.10.3",
- "reqwest",
- "schemars",
- "serde",
+ "mote-rs-protocol",
  "serde_json",
- "sse-stream",
- "thiserror",
  "tokio",
- "tokio-stream",
- "tokio-util",
- "tower-service",
- "tracing",
- "url",
- "uuid",
 ]
 
 [[package]]
@@ -1163,6 +1122,67 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mote-rs"
+version = "0.3.0"
+dependencies = [
+ "arc-swap",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "futures-util",
+ "jsonschema",
+ "mote-rs-protocol",
+ "prost",
+ "regex",
+ "reqwest",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tokio-rustls",
+ "tokio-stream",
+ "tokio-tungstenite",
+ "tokio-util",
+ "tonic",
+ "tonic-prost",
+ "tracing",
+]
+
+[[package]]
+name = "mote-rs-protocol"
+version = "0.3.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "bytes",
+ "chrono",
+ "futures",
+ "http",
+ "http-body",
+ "http-body-util",
+ "indexmap",
+ "pastey",
+ "pin-project-lite",
+ "process-wrap",
+ "rand 0.10.3",
+ "reqwest",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sse-stream",
+ "thiserror",
+ "tokio",
+ "tokio-stream",
+ "tokio-util",
+ "tower-service",
+ "tracing",
+ "url",
+ "uuid",
 ]
 
 [[package]]

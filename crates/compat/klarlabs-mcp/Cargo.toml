@@ -1,0 +1,53 @@
+[package]
+name = "klarlabs-mcp"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.89"
+publish = ["crates-io"]
+repository = "https://github.com/klarlabs-studio/mote-rs"
+homepage = "https://klarlabs-studio.github.io/mote-rs/"
+readme = "README.md"
+categories = ["api-bindings", "asynchronous"]
+include = ["/Cargo.toml", "/README.md", "/src/**", "/tests/**"]
+license = "MIT"
+description = "Deprecated: renamed to mote-rs (Mote: Model Context Protocol for Rust). Re-exports mote-rs as mcp_rs."
+keywords = ["mcp", "mote", "deprecated", "model-context", "json-rpc"]
+
+[lib]
+name = "mcp_rs"
+
+# Every mote-rs feature, forwarded under the same name. Kept in step by
+# tests/compat_forwarding.py --check.
+[features]
+default = ["mote-rs/default"]
+client = ["mote-rs/client"]
+elicitation = ["mote-rs/elicitation"]
+webhooks = ["mote-rs/webhooks"]
+websocket-tls = ["mote-rs/websocket-tls"]
+websocket = ["mote-rs/websocket"]
+grpc-tls = ["mote-rs/grpc-tls"]
+grpc = ["mote-rs/grpc"]
+client-go-mrtr = ["mote-rs/client-go-mrtr"]
+client-go-subscriptions = ["mote-rs/client-go-subscriptions"]
+client-stdio = ["mote-rs/client-stdio"]
+client-http = ["mote-rs/client-http"]
+stdio = ["mote-rs/stdio"]
+http = ["mote-rs/http"]
+
+[dependencies]
+mote-rs = { version = "0.3", path = "../../..", default-features = false }
+
+[dev-dependencies]
+mote-rs = { version = "0.3", path = "../../..", default-features = false }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[[test]]
+name = "v0_2_program"
+required-features = ["client"]

@@ -2,7 +2,7 @@
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Client,
     model::*,
     protocol::{
@@ -66,7 +66,7 @@ impl ServerHandler for Catalog {
         &self,
         params: Option<ListToolsRequestParams>,
         _: RequestContext<RoleServer>,
-    ) -> Result<ListToolsResult, mcp_rs::protocol::ErrorData> {
+    ) -> Result<ListToolsResult, mote_rs::protocol::ErrorData> {
         let params = params.unwrap_or_default();
         if !params.group.is_empty() {
             assert_eq!(params.group, "research");
@@ -79,21 +79,21 @@ impl ServerHandler for Catalog {
         &self,
         params: Option<PaginatedRequestParams>,
         _: RequestContext<RoleServer>,
-    ) -> Result<ListPromptsResult, mcp_rs::protocol::ErrorData> {
+    ) -> Result<ListPromptsResult, mote_rs::protocol::ErrorData> {
         Ok(serde_json::from_value(self.page("prompts", params.and_then(|p| p.cursor))).unwrap())
     }
     async fn list_resources(
         &self,
         params: Option<PaginatedRequestParams>,
         _: RequestContext<RoleServer>,
-    ) -> Result<ListResourcesResult, mcp_rs::protocol::ErrorData> {
+    ) -> Result<ListResourcesResult, mote_rs::protocol::ErrorData> {
         Ok(serde_json::from_value(self.page("resources", params.and_then(|p| p.cursor))).unwrap())
     }
     async fn list_resource_templates(
         &self,
         params: Option<PaginatedRequestParams>,
         _: RequestContext<RoleServer>,
-    ) -> Result<ListResourceTemplatesResult, mcp_rs::protocol::ErrorData> {
+    ) -> Result<ListResourceTemplatesResult, mote_rs::protocol::ErrorData> {
         Ok(
             serde_json::from_value(self.page("resourceTemplates", params.and_then(|p| p.cursor)))
                 .unwrap(),

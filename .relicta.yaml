@@ -22,7 +22,7 @@ ai:
 changelog:
     file: CHANGELOG.md
     format: keep-a-changelog
-    productname: mcp-rs
+    productname: mote-rs
     groupby: type
     template: ""
     includecommithash: true
@@ -30,8 +30,8 @@ changelog:
     includedate: true
     linkcommits: true
     linkissues: true
-    repositoryurl: https://github.com/klarlabs-studio/mcp-rs
-    issueurl: https://github.com/klarlabs-studio/mcp-rs/issues
+    repositoryurl: https://github.com/klarlabs-studio/mote-rs
+    issueurl: https://github.com/klarlabs-studio/mote-rs/issues
     exclude:
         - chore
         - ci

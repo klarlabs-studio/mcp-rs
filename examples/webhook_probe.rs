@@ -1,5 +1,5 @@
 //! Emit the bounded webhook interoperability fixture to a supplied receiver.
-use mcp_rs::transport::webhook::{WebhookConfig, WebhookNotifier};
+use mote_rs::transport::webhook::{WebhookConfig, WebhookNotifier};
 use reqwest::{Url, header::HeaderValue};
 use serde_json::{Value, json};
 

@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used)]
 
 use axum::http::{HeaderMap, HeaderName, HeaderValue};
-use mcp_rs::Server;
+use mote_rs::Server;
 use schemars::JsonSchema;
 use serde::Deserialize;
 #[cfg(feature = "client-http")]
@@ -80,12 +80,12 @@ impl Fixture {
             task,
         }
     }
-    async fn new(server: impl mcp_rs::protocol::ServerHandler + Clone) -> Self {
+    async fn new(server: impl mote_rs::protocol::ServerHandler + Clone) -> Self {
         let stop = CancellationToken::new();
-        let mut config = mcp_rs::transport::HttpServerConfig::default();
+        let mut config = mote_rs::transport::HttpServerConfig::default();
         config.json_response = true;
         Self::router(
-            mcp_rs::transport::http_router_with_config(server, stop.clone(), config),
+            mote_rs::transport::http_router_with_config(server, stop.clone(), config),
             stop,
         )
         .await
@@ -232,7 +232,7 @@ async fn missing_tool_lookup_does_not_disable_routing_checks_after_registration(
 
 #[tokio::test]
 async fn validation_and_dispatch_use_one_service_factory_result_per_request() {
-    use mcp_rs::protocol::transport::streamable_http_server::{
+    use mote_rs::protocol::transport::streamable_http_server::{
         StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
     };
     let builds = Arc::new(AtomicUsize::new(0));
@@ -325,7 +325,7 @@ struct Routed {
 #[cfg(feature = "client-http")]
 #[tokio::test]
 async fn typed_http_client_round_trips_encoded_names_strings_integers_and_booleans() {
-    use mcp_rs::{
+    use mote_rs::{
         Client, protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
     };
     let calls = Arc::new(AtomicUsize::new(0));
@@ -389,12 +389,12 @@ async fn typed_http_client_round_trips_encoded_names_strings_integers_and_boolea
 // This orders the race without sleeps or scheduler-dependent timing.
 #[derive(Clone)]
 struct ReplaceDuringLookup {
-    served: mcp_rs::LiveServer,
-    current: mcp_rs::LiveServer,
+    served: mote_rs::LiveServer,
+    current: mote_rs::LiveServer,
     replacement: Server,
     replaced: Arc<std::sync::atomic::AtomicBool>,
 }
-impl mcp_rs::protocol::ServerHandler for ReplaceDuringLookup {
+impl mote_rs::protocol::ServerHandler for ReplaceDuringLookup {
     fn request_snapshot(&self) -> Option<Self> {
         Some(Self {
             served: self
@@ -404,10 +404,10 @@ impl mcp_rs::protocol::ServerHandler for ReplaceDuringLookup {
             ..self.clone()
         })
     }
-    fn get_info(&self) -> mcp_rs::model::ServerConfig {
+    fn get_info(&self) -> mote_rs::model::ServerConfig {
         self.served.get_info()
     }
-    fn get_tool(&self, name: &str) -> Option<mcp_rs::model::Tool> {
+    fn get_tool(&self, name: &str) -> Option<mote_rs::model::Tool> {
         let tool = self.served.get_tool(name);
         if !self.replaced.swap(true, Ordering::SeqCst) {
             self.current.replace(self.replacement.clone());
@@ -416,16 +416,16 @@ impl mcp_rs::protocol::ServerHandler for ReplaceDuringLookup {
     }
     async fn call_tool(
         &self,
-        request: mcp_rs::model::CallToolRequestParams,
-        context: mcp_rs::Context,
-    ) -> Result<mcp_rs::model::CallToolResponse, mcp_rs::protocol::ErrorData> {
+        request: mote_rs::model::CallToolRequestParams,
+        context: mote_rs::Context,
+    ) -> Result<mote_rs::model::CallToolResponse, mote_rs::protocol::ErrorData> {
         self.served.call_tool(request, context).await
     }
 }
 
 async fn replacement_between_admission_and_dispatch<H>(wrap: impl FnOnce(ReplaceDuringLookup) -> H)
 where
-    H: mcp_rs::protocol::ServerHandler + Clone,
+    H: mote_rs::protocol::ServerHandler + Clone,
 {
     let calls = Arc::new(AtomicUsize::new(0));
     let mut server = Server::new("snapshot-routing", "1");
@@ -485,22 +485,24 @@ async fn boxed_handler_preserves_live_http_request_snapshot() {
 
 #[derive(Clone)]
 struct RawRoutingSchema {
-    schema: Arc<mcp_rs::model::JsonObject>,
+    schema: Arc<mote_rs::model::JsonObject>,
     calls: Arc<AtomicUsize>,
 }
-impl mcp_rs::protocol::ServerHandler for RawRoutingSchema {
-    fn get_tool(&self, name: &str) -> Option<mcp_rs::model::Tool> {
-        (name == "deploy").then(|| mcp_rs::model::Tool::new("deploy", "raw", self.schema.clone()))
+impl mote_rs::protocol::ServerHandler for RawRoutingSchema {
+    fn get_tool(&self, name: &str) -> Option<mote_rs::model::Tool> {
+        (name == "deploy").then(|| mote_rs::model::Tool::new("deploy", "raw", self.schema.clone()))
     }
     async fn call_tool(
         &self,
-        _: mcp_rs::model::CallToolRequestParams,
-        _: mcp_rs::Context,
-    ) -> Result<mcp_rs::model::CallToolResponse, mcp_rs::protocol::ErrorData> {
+        _: mote_rs::model::CallToolRequestParams,
+        _: mote_rs::Context,
+    ) -> Result<mote_rs::model::CallToolResponse, mote_rs::protocol::ErrorData> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(
-            mcp_rs::model::CallToolResult::success(vec![mcp_rs::model::ContentBlock::text("raw")])
-                .into(),
+            mote_rs::model::CallToolResult::success(vec![mote_rs::model::ContentBlock::text(
+                "raw",
+            )])
+            .into(),
         )
     }
 }
@@ -550,7 +552,7 @@ async fn custom_handler_invalid_routing_schemas_are_rejected_before_execution() 
 #[cfg(feature = "client-http")]
 #[tokio::test]
 async fn custom_routing_headers_cannot_contaminate_optional_arguments() {
-    use mcp_rs::{
+    use mote_rs::{
         Client, protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
     };
     let calls = Arc::new(AtomicUsize::new(0));
@@ -611,7 +613,7 @@ async fn routing_byte_budget_restores_evicted_headers_after_uncached_discovery()
 
 #[cfg(feature = "client-http")]
 async fn exercise_bounded_routing_retention(use_byte_budget: bool) {
-    use mcp_rs::{
+    use mote_rs::{
         Client, model::CacheScope,
         protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
     };
@@ -684,7 +686,7 @@ async fn exercise_bounded_routing_retention(use_byte_budget: bool) {
 #[tokio::test]
 async fn tool_list_notification_blocks_late_http_routing_refresh() {
     use axum::{body::Body, middleware::Next, response::IntoResponse};
-    use mcp_rs::{
+    use mote_rs::{
         Client, protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
     };
 
@@ -692,10 +694,10 @@ async fn tool_list_notification_blocks_late_http_routing_refresh() {
     let mut server = Server::new("routing-invalidation", "1");
     register_region(&mut server, calls.clone());
     let stop = CancellationToken::new();
-    let mut config = mcp_rs::transport::HttpServerConfig::default();
+    let mut config = mote_rs::transport::HttpServerConfig::default();
     config.json_response = true;
     let discoveries = Arc::new(AtomicUsize::new(0));
-    let router = mcp_rs::transport::http_router_with_config(server, stop.clone(), config)
+    let router = mote_rs::transport::http_router_with_config(server, stop.clone(), config)
         .layer(axum::middleware::from_fn(move |request: axum::extract::Request, next: Next| {
             let discoveries = discoveries.clone();
             async move {

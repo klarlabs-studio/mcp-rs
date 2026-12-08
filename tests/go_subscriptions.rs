@@ -2,7 +2,7 @@
 #![cfg(all(feature = "client-go-subscriptions", feature = "http"))]
 #![allow(clippy::unwrap_used)]
 use axum::{Router, body::Body, http::Response, routing::post};
-use mcp_rs::{
+use mote_rs::{
     client::go_subscriptions::{Config, Error, Subscription},
     model::SubscriptionFilter,
 };
@@ -353,7 +353,7 @@ async fn task_filters_preserve_typed_lifecycle_payloads_and_mix_with_resources()
         let event = stream.next().await.unwrap().unwrap();
         assert!(matches!(
             event,
-            mcp_rs::model::ServerNotification::TaskStatusNotification(_)
+            mote_rs::model::ServerNotification::TaskStatusNotification(_)
         ));
         let value = serde_json::to_value(event).unwrap();
         assert_eq!(value["params"]["status"], status);
@@ -499,7 +499,7 @@ async fn shared_task_filter_is_validated_and_merged_with_explicit_go_ids() {
         );
         assert!(matches!(
             stream.next().await.unwrap().unwrap(),
-            mcp_rs::model::ServerNotification::TaskStatusNotification(_)
+            mote_rs::model::ServerNotification::TaskStatusNotification(_)
         ));
         stream.close();
         stop.cancel();

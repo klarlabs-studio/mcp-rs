@@ -1,6 +1,6 @@
 //! Handler-owned cancellation scopes release cooperative helper work.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::{
+use mote_rs::{
     Server, Session, ToolError,
     model::*,
     protocol::{
@@ -20,7 +20,7 @@ struct Input {}
 async fn connect<H: ServerHandler>(
     server: H,
 ) -> (
-    mcp_rs::protocol::service::RunningService<mcp_rs::protocol::RoleClient, ClientConfig>,
+    mote_rs::protocol::service::RunningService<mote_rs::protocol::RoleClient, ClientConfig>,
     tokio::task::JoinHandle<()>,
 ) {
     let (client_io, server_io) = tokio::io::duplex(65536);

@@ -1,6 +1,6 @@
 //! Request-bound peer operations and monotonic progress reporting.
 use crate::{Context, model::*};
-use mcp_protocol::{ErrorData, RoleServer, service::ServiceError};
+use mote_rs_protocol::{ErrorData, RoleServer, service::ServiceError};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -21,7 +21,7 @@ impl Session {
         }
     }
     /// Access the SDK peer for native callbacks and notifications.
-    pub fn peer(&self) -> &mcp_protocol::Peer<RoleServer> {
+    pub fn peer(&self) -> &mote_rs_protocol::Peer<RoleServer> {
         &self.context.peer
     }
     /// Access native tool request state, including MRTR input responses.
@@ -97,11 +97,11 @@ impl Session {
     pub async fn elicit<T>(
         &self,
         message: impl Into<String>,
-    ) -> Result<Option<T>, mcp_protocol::service::ElicitationError>
+    ) -> Result<Option<T>, mote_rs_protocol::service::ElicitationError>
     where
-        T: serde::de::DeserializeOwned + JsonSchema + mcp_protocol::service::ElicitationSafe,
+        T: serde::de::DeserializeOwned + JsonSchema + mote_rs_protocol::service::ElicitationSafe,
     {
-        use mcp_protocol::service::ElicitationError;
+        use mote_rs_protocol::service::ElicitationError;
         // Modern capabilities belong to the current request, not connection-wide
         // initialize state. Require the explicit modern form capability.
         if !self

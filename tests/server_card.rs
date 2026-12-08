@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used)]
 //! Serialization and normalization coverage for static server cards.
 
-use mcp_rs::model::{Icon, Implementation};
-use mcp_rs::server_card::{
+use mote_rs::model::{Icon, Implementation};
+use mote_rs::server_card::{
     KeyValueInput, Remote, RemoteInput, Repository, SERVER_CARD_MEDIA_TYPE, SERVER_CARD_SCHEMA_URI,
     ServerCard,
 };

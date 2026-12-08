@@ -27,7 +27,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, tomllib
           tag = os.environ['RELEASE_TAG']
-          for manifest in ('Cargo.toml', 'crates/mcp-protocol/Cargo.toml'):
+          for manifest in ('Cargo.toml', 'crates/mote-rs-protocol/Cargo.toml'):
               version = tomllib.loads(pathlib.Path(manifest).read_text())['package']['version']
               if tag != 'v' + version:
                   raise SystemExit(f'{tag} does not match {manifest}: {version}')
@@ -42,7 +42,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
-          repository: klarlabs-studio/mcp-go
+          repository: klarlabs-studio/mote
           ref: 52fa5746759d3284a6950e2667915d05ae2c6682
           path: .reference/mcp-go
       - uses: actions/setup-go@v5
@@ -73,7 +73,7 @@ jobs:
         run: |
           mkdir -p dist
           version="${RELEASE_TAG#v}"
-          git archive --format=tar.gz --prefix="mcp-rs-$version/" "$GITHUB_SHA" > "dist/mcp-rs-$version-source.tar.gz"
+          git archive --format=tar.gz --prefix="mote-rs-$version/" "$GITHUB_SHA" > "dist/mote-rs-$version-source.tar.gz"
           cp target/conformance/report.json dist/acceptance-report.json
           cd dist
           sha256sum ./*.tar.gz acceptance-report.json > SHA256SUMS

@@ -1,7 +1,7 @@
 //! Framework-owned modern subscription state and lifecycle behavior.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server, SubscriptionConfig, SubscriptionError, SubscriptionHub,
     model::*,
     protocol::{
@@ -153,7 +153,8 @@ async fn policy_rejection_and_oversized_filters_allocate_no_watchers() {
         ..Default::default()
     })
     .unwrap();
-    let denied = application(hub.clone()).with_middleware(mcp_rs::middleware::authorize(|_| false));
+    let denied =
+        application(hub.clone()).with_middleware(mote_rs::middleware::authorize(|_| false));
     let (client, task) = connect(denied).await;
     let mut stream = client.listen(filter("data://a")).await.unwrap();
     assert!(
@@ -298,7 +299,7 @@ async fn subscriptions_are_opt_in_and_configurations_validate_before_allocation(
 #[cfg(feature = "client-http")]
 #[tokio::test]
 async fn streamable_http_routes_updates_and_disconnect_cleanup() {
-    use mcp_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig;
+    use mote_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig;
     use tokio_util::sync::CancellationToken;
     let hub = SubscriptionHub::default();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -307,7 +308,7 @@ async fn streamable_http_routes_updates_and_disconnect_cleanup() {
     let token = stop.clone();
     let server = application(hub.clone());
     let task = tokio::spawn(async move {
-        mcp_rs::transport::serve_http(server, listener, token)
+        mote_rs::transport::serve_http(server, listener, token)
             .await
             .unwrap();
     });
@@ -362,7 +363,7 @@ async fn typed_client_buffers_large_initial_refresh_sets() {
 
 #[tokio::test(start_paused = true)]
 async fn establishment_deadline_ends_at_acknowledgment_and_zero_sends_nothing() {
-    use mcp_rs::{ClientError, protocol::service::ServiceError};
+    use mote_rs::{ClientError, protocol::service::ServiceError};
     let hub = SubscriptionHub::default();
     let (client, task) = connect(application(hub.clone())).await;
     assert!(matches!(
@@ -387,7 +388,7 @@ async fn establishment_deadline_ends_at_acknowledgment_and_zero_sends_nothing() 
 
 #[tokio::test(start_paused = true)]
 async fn silent_acknowledgment_uses_default_or_custom_deadline_and_keeps_peer_usable() {
-    use mcp_rs::{ClientError, protocol::service::ServiceError};
+    use mote_rs::{ClientError, protocol::service::ServiceError};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     for custom in [false, true] {
         let (client_io, server_io) = tokio::io::duplex(65536);

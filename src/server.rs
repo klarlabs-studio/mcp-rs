@@ -8,7 +8,7 @@ use crate::{
     resource::{ResourceHandler, UriMatcher},
 };
 use futures_util::FutureExt;
-use mcp_protocol::{ErrorData, ServerHandler};
+use mote_rs_protocol::{ErrorData, ServerHandler};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
@@ -52,7 +52,7 @@ pub(crate) struct ServerState {
     middleware: Vec<Middleware>,
     timeout: Duration,
     completion: Option<Next>,
-    pub(crate) tasks: Option<mcp_protocol::task_manager::TaskManager>,
+    pub(crate) tasks: Option<mote_rs_protocol::task_manager::TaskManager>,
     subscriptions: Option<crate::SubscriptionHub>,
     visibility: Option<crate::VisibilityPolicy>,
     result_cache: ResultCachePolicy,
@@ -257,7 +257,7 @@ impl Server {
     /// Native protocol handlers can return handles from this manager. Polling,
     /// updates, and cancellation delegate to the same manager. The application
     /// owns task admission, authorization, retention policy, and shutdown.
-    pub fn with_task_manager(mut self, tasks: mcp_protocol::task_manager::TaskManager) -> Self {
+    pub fn with_task_manager(mut self, tasks: mote_rs_protocol::task_manager::TaskManager) -> Self {
         Arc::make_mut(&mut self.inner).tasks = Some(tasks);
         self
     }
@@ -676,7 +676,7 @@ impl ServerHandler for Server {
     }
     async fn listen(
         &self,
-        context: mcp_protocol::service::SubscriptionContext,
+        context: mote_rs_protocol::service::SubscriptionContext,
     ) -> Result<(), ErrorData> {
         let hub = self
             .inner

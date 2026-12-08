@@ -2,7 +2,7 @@
 #![cfg(feature = "http")]
 #![allow(clippy::unwrap_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Server,
     transport::{HttpServerConfig, serve_http_with_config},
 };
@@ -41,10 +41,10 @@ impl Fixture {
             .handler(move |ctx, input: Input| {
                 invoked.fetch_add(1, Ordering::SeqCst);
                 async move {
-                    mcp_rs::Session::from_context(&ctx)
+                    mote_rs::Session::from_context(&ctx)
                         .progress(1.0, Some(1.0), Some("ready".into()))
                         .await
-                        .map_err(|error| mcp_rs::ToolError::new(error.to_string()))?;
+                        .map_err(|error| mote_rs::ToolError::new(error.to_string()))?;
                     if slow {
                         tokio::time::sleep(Duration::from_secs(600)).await;
                     }

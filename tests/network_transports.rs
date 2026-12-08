@@ -7,7 +7,7 @@
 ))]
 #![allow(clippy::unwrap_used, clippy::expect_used, deprecated)]
 use futures_util::{SinkExt, StreamExt};
-use mcp_rs::{
+use mote_rs::{
     Client, Server, Session, ToolError,
     model::*,
     protocol::{ClientHandler, ClientServiceExt, RoleClient, service::RequestContext},
@@ -49,7 +49,7 @@ fn application() -> Server {
 struct Answer {
     name: String,
 }
-impl mcp_rs::protocol::service::ElicitationSafe for Answer {}
+impl mote_rs::protocol::service::ElicitationSafe for Answer {}
 struct Interactive;
 impl ClientHandler for Interactive {
     fn get_info(&self) -> ClientConfig {
@@ -144,7 +144,7 @@ async fn websocket_bidirectional_requests_and_origin_policy() {
     let client = Interactive
         .serve_with_lifecycle(
             WebSocketTransport::<RoleClient, _>::new(socket),
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -230,14 +230,14 @@ async fn grpc_typed_roundtrip_and_bidirectional_callbacks() {
         "hello"
     );
     client.close().await.unwrap();
-    let transport = mcp_rs::transport::grpc::connect(
+    let transport = mote_rs::transport::grpc::connect(
         proto::mcp_client::McpClient::new(channel),
         Default::default(),
     );
     let client = Interactive
         .serve_with_lifecycle(
             transport,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )

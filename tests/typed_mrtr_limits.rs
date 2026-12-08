@@ -1,7 +1,7 @@
 //! Per-call MRTR limits reach the owned engine through every typed tool entry point.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, ClientError, MrtrLimits,
     model::*,
     protocol::{

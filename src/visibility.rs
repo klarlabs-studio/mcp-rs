@@ -1,6 +1,6 @@
 //! Request-aware discovery and access policy.
 use crate::Context;
-use mcp_protocol::ErrorData;
+use mote_rs_protocol::ErrorData;
 use std::sync::Arc;
 
 /// The registered object being listed, accessed, completed, or subscribed to.

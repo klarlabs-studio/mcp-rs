@@ -1,5 +1,5 @@
 //! Example application using either stdio or Streamable HTTP.
-use mcp_rs::{Server, ToolError, model::*, schemars::JsonSchema, transport};
+use mote_rs::{Server, ToolError, model::*, schemars::JsonSchema, transport};
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -10,7 +10,7 @@ struct Hello {
     name: String,
 }
 
-fn application() -> Result<Server, mcp_rs::RegistrationError> {
+fn application() -> Result<Server, mote_rs::RegistrationError> {
     let mut server = Server::new("mcp-rs-example", "0.1.0");
     server
         .tool("hello")

@@ -6,7 +6,7 @@
 //! adapters provide WebSocket and gRPC framing. See UPSTREAM.md for provenance.
 //!
 //! ```
-//! use mcp_rs::{Server, ToolError};
+//! use mote_rs::{Server, ToolError};
 //! use schemars::JsonSchema;
 //! use serde::Deserialize;
 //!
@@ -19,7 +19,7 @@
 //!     .handler(|_ctx, input: Hello| async move {
 //!         Ok::<_, ToolError>(format!("Hello {}", input.name))
 //!     })?;
-//! # Ok::<(), mcp_rs::RegistrationError>(())
+//! # Ok::<(), mote_rs::RegistrationError>(())
 //! ```
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
@@ -47,9 +47,9 @@ pub mod visibility;
 pub use client::{Client, ClientError, MrtrLimits, TypedTool};
 pub use error::RegistrationError;
 pub use live::LiveServer;
-pub use mcp_protocol as protocol;
-pub use mcp_protocol::model;
 pub use metadata::{BuildInfo, ServerMetadata};
+pub use mote_rs_protocol as protocol;
+pub use mote_rs_protocol::model;
 pub use prompt::PromptBuilder;
 pub use resource::{ResourceBuilder, UriParameters};
 pub use response::Response;
@@ -65,7 +65,7 @@ pub use tool::ToolBuilder;
 pub use visibility::{VisibilityPolicy, VisibilityTarget};
 
 use futures_util::future::BoxFuture;
-use mcp_protocol::{ErrorData, RoleServer, service::RequestContext};
+use mote_rs_protocol::{ErrorData, RoleServer, service::RequestContext};
 use serde_json::Value;
 use std::sync::Arc;
 

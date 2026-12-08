@@ -1,5 +1,5 @@
 //! Typed client interoperability probe for the reference and example servers.
-use mcp_rs::{
+use mote_rs::{
     Client, protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
 };
 use serde::Serialize;
@@ -32,7 +32,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         "--websocket" => Client::websocket(target).await?,
         #[cfg(feature = "grpc")]
         "--grpc" => {
-            use mcp_rs::transport::grpc::{proto, tonic};
+            use mote_rs::transport::grpc::{proto, tonic};
             let channel = tonic::transport::Endpoint::from_shared(target)?
                 .connect_timeout(std::time::Duration::from_secs(5))
                 .connect()
@@ -49,9 +49,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let metadata = client.server_metadata()?.ok_or("missing server identity")?;
         let discovery = client
             .peer()
-            .discover(mcp_rs::model::RequestMetaObject::new())
+            .discover(mote_rs::model::RequestMetaObject::new())
             .await?;
-        if mcp_rs::ServerMetadata::from_discovery(&discovery)?.as_ref() != Some(&metadata) {
+        if mote_rs::ServerMetadata::from_discovery(&discovery)?.as_ref() != Some(&metadata) {
             return Err("discovery and handshake metadata differ".into());
         }
         // Complete a post-discovery request before tearing down stdio.
@@ -99,7 +99,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         }
         let resource = client
             .peer()
-            .read_resource(mcp_rs::model::ReadResourceRequestParams::new(
+            .read_resource(mote_rs::model::ReadResourceRequestParams::new(
                 "users://Felix",
             ))
             .await?;

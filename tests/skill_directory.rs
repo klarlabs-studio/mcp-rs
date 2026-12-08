@@ -1,7 +1,7 @@
 //! Directory-backed Agent Skills loading and registration.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Server,
     skills::{MAX_SKILLS_PER_DIRECTORY, SkillBundle, SkillError},
 };
@@ -60,7 +60,7 @@ fn loads_text_and_binary_files_with_mime_types_as_an_immutable_snapshot() {
         .build()
         .unwrap();
     rt.block_on(async {
-        use mcp_rs::{Client, protocol::ServiceExt as _};
+        use mote_rs::{Client, protocol::ServiceExt as _};
         let (client_io, server_io) = tokio::io::duplex(65_536);
         let task = tokio::spawn(async move {
             server

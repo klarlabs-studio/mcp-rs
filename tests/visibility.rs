@@ -2,7 +2,7 @@
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
 use futures_util::FutureExt;
-use mcp_rs::{
+use mote_rs::{
     Client, Context, Server, VisibilityTarget,
     model::*,
     protocol::{
@@ -399,7 +399,7 @@ async fn policy_panics_are_opaque_fail_closed_and_do_not_poison_subsequent_reque
 }
 #[tokio::test]
 async fn subscriptions_reject_hidden_concrete_uris_without_registering_streams() {
-    let hub = mcp_rs::SubscriptionHub::default();
+    let hub = mote_rs::SubscriptionHub::default();
     let server = app(Arc::new(AtomicUsize::new(0))).with_subscription_hub(hub.clone());
     let (guest, task) = connect(server, "guest").await;
     let mut errors = Vec::new();
@@ -479,7 +479,7 @@ async fn live_replacement_preserves_inflight_policy_and_applies_new_policy_to_la
 
 #[tokio::test]
 async fn hidden_task_tools_are_denied_before_admission() {
-    let manager = mcp_rs::protocol::task_manager::TaskManager::new();
+    let manager = mote_rs::protocol::task_manager::TaskManager::new();
     let mut server = Server::new("hidden-tasks", "1")
         .with_task_manager(manager.clone())
         .with_visibility_policy(|_, _| false);
@@ -515,7 +515,7 @@ async fn http_host_extensions_reach_visibility_before_discovery_and_execution() 
     let endpoint = format!("http://{}/mcp", listener.local_addr().unwrap());
     let stop = tokio_util::sync::CancellationToken::new();
     let done = stop.clone();
-    let router = mcp_rs::transport::http_router(server, stop.child_token())
+    let router = mote_rs::transport::http_router(server, stop.child_token())
         .layer(axum::Extension(Principal("guest")));
     let task = tokio::spawn(async move {
         axum::serve(listener, router)
@@ -524,7 +524,7 @@ async fn http_host_extensions_reach_visibility_before_discovery_and_execution() 
             .unwrap()
     });
     let client = Client::http(reqwest::Client::new(),
-        mcp_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(endpoint)).await.unwrap();
+        mote_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(endpoint)).await.unwrap();
     assert_eq!(
         client.peer().list_tools(None).await.unwrap().tools[0].name,
         "public"

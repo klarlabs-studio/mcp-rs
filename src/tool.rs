@@ -76,7 +76,7 @@ impl ToolBuilder<'_> {
     /// Returns an error if the output type is not an object schema.
     pub fn output_schema<O: JsonSchema + 'static>(mut self) -> Result<Self, RegistrationError> {
         self.output_schema = Some(
-            mcp_protocol::handler::server::tool::schema_for_input::<O>()
+            mote_rs_protocol::handler::server::tool::schema_for_input::<O>()
                 .map_err(RegistrationError::InvalidOutputSchema)?,
         );
         Ok(self)
@@ -166,13 +166,16 @@ impl ToolBuilder<'_> {
     /// Returns a missing-manager, identifier, or schema registration error.
     pub fn task_handler<I, F, Fut>(
         self,
-        options: mcp_protocol::task_manager::TaskOptions,
+        options: mote_rs_protocol::task_manager::TaskOptions,
         handler: F,
     ) -> Result<(), RegistrationError>
     where
         I: DeserializeOwned + JsonSchema + Send + 'static,
-        F: Fn(Context, mcp_protocol::task_manager::TaskContext, I) -> Fut + Send + Sync + 'static,
-        Fut: Future<Output = Result<CallToolResult, mcp_protocol::task_manager::TaskExit>>
+        F: Fn(Context, mote_rs_protocol::task_manager::TaskContext, I) -> Fut
+            + Send
+            + Sync
+            + 'static,
+        Fut: Future<Output = Result<CallToolResult, mote_rs_protocol::task_manager::TaskExit>>
             + Send
             + 'static,
     {
@@ -191,7 +194,7 @@ impl ToolBuilder<'_> {
         let metadata = self.meta.clone();
         let handler = Arc::new(handler);
         self.protocol_handler(move |mut context, input| {
-            let tasks = context.extensions.get::<mcp_protocol::task_manager::TaskManager>().cloned();
+            let tasks = context.extensions.get::<mote_rs_protocol::task_manager::TaskManager>().cloned();
             let handler = handler.clone();
             let options = options.clone();
             let output_validator = output_validator.clone();
@@ -214,7 +217,7 @@ impl ToolBuilder<'_> {
                         let mut result = tokio::select! {
                             biased;
                             _ = cancellation.cancelled() => {
-                                return Err(mcp_protocol::task_manager::TaskExit::Cancelled);
+                                return Err(mote_rs_protocol::task_manager::TaskExit::Cancelled);
                             }
                             outcome = future => match outcome {
                                 Ok(result) => result?,
@@ -258,9 +261,9 @@ impl ToolBuilder<'_> {
             &self.name,
             self.server.inner.tools.contains_key(&self.name),
         )?;
-        let schema = mcp_protocol::handler::server::tool::schema_for_input::<I>()
+        let schema = mote_rs_protocol::handler::server::tool::schema_for_input::<I>()
             .map_err(RegistrationError::InvalidInputSchema)?;
-        mcp_protocol::model::validate_tool_header_annotations(&schema)
+        mote_rs_protocol::model::validate_tool_header_annotations(&schema)
             .map_err(RegistrationError::InvalidInputSchema)?;
         let input_validator = if self.skip_validation {
             None

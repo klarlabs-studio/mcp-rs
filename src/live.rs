@@ -1,7 +1,7 @@
 //! Atomic runtime registry replacement, with explicit per-session notifications.
 use crate::{Context, Server, model::*};
 use arc_swap::ArcSwap;
-use mcp_protocol::{ErrorData, RoleServer, ServerHandler, service::ServiceError};
+use mote_rs_protocol::{ErrorData, RoleServer, ServerHandler, service::ServiceError};
 use std::sync::Arc;
 
 /// A live server shared by all transport sessions.
@@ -46,7 +46,7 @@ impl LiveServer {
     /// Returns an SDK notification delivery failure.
     pub async fn notify_changed(
         &self,
-        peer: &mcp_protocol::Peer<RoleServer>,
+        peer: &mote_rs_protocol::Peer<RoleServer>,
     ) -> Result<(), ServiceError> {
         peer.notify_tool_list_changed().await?;
         peer.notify_resource_list_changed().await?;
@@ -93,7 +93,7 @@ impl ServerHandler for LiveServer {
     }
     async fn listen(
         &self,
-        context: mcp_protocol::service::SubscriptionContext,
+        context: mote_rs_protocol::service::SubscriptionContext,
     ) -> Result<(), ErrorData> {
         self.state.load_full().listen(context).await
     }

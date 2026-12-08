@@ -1,6 +1,6 @@
 //! Registration must not advertise routing schemas that the HTTP client rejects.
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{RegistrationError, Server, model::CallToolResult};
+use mote_rs::{RegistrationError, Server, model::CallToolResult};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -88,7 +88,7 @@ fn skipping_instance_validation_does_not_skip_routing_schema_validation() {
 
 #[tokio::test]
 async fn task_registration_validates_routing_before_installing_the_tool() {
-    use mcp_rs::protocol::task_manager::{TaskManager, TaskOptions};
+    use mote_rs::protocol::task_manager::{TaskManager, TaskOptions};
     let tasks = TaskManager::new();
     let mut server = Server::new("schema", "1").with_task_manager(tasks.clone());
     invalid(
@@ -103,5 +103,5 @@ async fn task_registration_validates_routing_before_installing_the_tool() {
 }
 
 fn text(value: impl Into<String>) -> CallToolResult {
-    CallToolResult::success(vec![mcp_rs::model::ContentBlock::text(value)])
+    CallToolResult::success(vec![mote_rs::model::ContentBlock::text(value)])
 }

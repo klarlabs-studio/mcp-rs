@@ -1,5 +1,5 @@
 //! Deterministic modern HTTP task fixture for cross-language update checks.
-use mcp_rs::{
+use mote_rs::{
     Server, ToolError,
     model::{CallToolResult, ContentBlock, InputRequest},
     protocol::ErrorData,

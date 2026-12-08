@@ -1,6 +1,6 @@
 //! Shared host catalog behavior and typed discovery models.
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{Server, discovery::ToolDiscoveryParams, protocol::ServerHandler};
+use mote_rs::{Server, discovery::ToolDiscoveryParams, protocol::ServerHandler};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -23,7 +23,7 @@ fn app() -> Server {
             .tags(tags)
             .description(name)
             .title(format!("Title {name}"))
-            .meta(mcp_rs::model::MetaObject(
+            .meta(mote_rs::model::MetaObject(
                 serde_json::from_value(json!({"custom":true})).unwrap(),
             ))
             .output_schema::<Input>()
@@ -37,7 +37,7 @@ fn app() -> Server {
 
 #[test]
 fn wire_parameters_and_registration_validation_are_explicit() {
-    let params: mcp_rs::model::ListToolsRequestParams =
+    let params: mote_rs::model::ListToolsRequestParams =
         serde_json::from_value(json!({"group":"billing","tags":["read"],"detail":"names"}))
             .unwrap();
     assert_eq!(
@@ -59,7 +59,7 @@ fn wire_parameters_and_registration_validation_are_explicit() {
 
 #[test]
 fn typed_catalog_decodes_omitted_fields_and_preserves_extensions() {
-    use mcp_rs::discovery::ToolDiscoveryResult;
+    use mote_rs::discovery::ToolDiscoveryResult;
     let minimal = json!({"tools":[{"name":"search"}]});
     let decoded: ToolDiscoveryResult = serde_json::from_value(minimal.clone()).unwrap();
     assert_eq!(decoded.tools[0].name, "search");
@@ -89,7 +89,7 @@ fn typed_catalog_decodes_omitted_fields_and_preserves_extensions() {
 #[cfg(feature = "client")]
 mod integration {
     use super::*;
-    use mcp_rs::{Client, Context, ToolError, VisibilityTarget, protocol::ServiceExt};
+    use mote_rs::{Client, Context, ToolError, VisibilityTarget, protocol::ServiceExt};
     use serde_json::Value;
     use std::time::Duration;
 
@@ -136,7 +136,7 @@ mod integration {
 
     #[tokio::test]
     async fn typed_live_catalog_tracks_replacement_and_visibility() {
-        use mcp_rs::{LiveServer, discovery::ToolDiscoveryResult};
+        use mote_rs::{LiveServer, discovery::ToolDiscoveryResult};
         // Separate catalog and serving registries avoid a self-owning handler cycle.
         let live = LiveServer::new(app());
         let retained = live.snapshot();
