@@ -8,7 +8,7 @@ use mcp_rs::{
     protocol::{
         ClientHandler, ClientLifecycleMode, ClientServiceExt, RoleClient, RoleServer,
         ServerHandler, ServiceExt,
-        service::{ClientCacheConfig, NotificationContext, Peer},
+        service::{ClientCacheConfig, NotificationContext, Peer, ServiceError},
     },
 };
 use schemars::JsonSchema;
@@ -108,6 +108,7 @@ struct ResourceState {
     payload_bytes: AtomicUsize,
     ttl: AtomicU64,
     fail: AtomicBool,
+    reject: AtomicBool,
     block_next: AtomicBool,
     entered: Semaphore,
     release: Semaphore,
@@ -119,6 +120,7 @@ impl ResourceState {
             payload_bytes: AtomicUsize::new(0),
             ttl: AtomicU64::new(ttl),
             fail: AtomicBool::new(false),
+            reject: AtomicBool::new(false),
             block_next: AtomicBool::new(false),
             entered: Semaphore::new(0),
             release: Semaphore::new(0),
@@ -138,6 +140,9 @@ fn resource_server(state: Arc<ResourceState>) -> Server {
                 let ttl = state.ttl.load(Ordering::SeqCst);
                 if state.fail.load(Ordering::SeqCst) {
                     return Err(ErrorData::internal_error("refresh failed", None));
+                }
+                if state.reject.load(Ordering::SeqCst) {
+                    return Err(ErrorData::invalid_params("Resource not found", None));
                 }
                 if state.block_next.swap(false, Ordering::SeqCst) {
                     state.entered.add_permits(1);
@@ -225,6 +230,33 @@ async fn expired_results_fall_back_on_error_only_when_enabled_and_recover_on_suc
             .is_err()
     );
     assert_eq!(state.calls.load(Ordering::SeqCst), 5);
+    connection.close().await;
+}
+
+#[tokio::test]
+async fn definitive_server_errors_are_returned_instead_of_stale_results() {
+    let state = ResourceState::new(1);
+    let connection = Connection::new(resource_server(state.clone())).await;
+    let peer = connection.client.peer();
+    let first = read(peer, "counter://one").await;
+    tokio::time::sleep(Duration::from_millis(10)).await;
+
+    state.reject.store(true, Ordering::SeqCst);
+    let error = peer
+        .read_resource(ReadResourceRequestParams::new("counter://one"))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(&error, ServiceError::McpError(error) if error.code == ErrorCode::INVALID_PARAMS),
+        "a definitive answer must not be masked by stale data: {error:?}"
+    );
+    assert_eq!(state.calls.load(Ordering::SeqCst), 2);
+
+    // The retained entry still covers transient failures afterwards.
+    state.reject.store(false, Ordering::SeqCst);
+    state.fail.store(true, Ordering::SeqCst);
+    assert_eq!(read(peer, "counter://one").await, first);
+    assert_eq!(state.calls.load(Ordering::SeqCst), 3);
     connection.close().await;
 }
 

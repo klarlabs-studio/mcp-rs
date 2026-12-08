@@ -8,8 +8,8 @@ use std::{
 
 use super::RoleClient;
 use crate::{
-    model::CacheScope,
-    service::{Peer, ServiceRole},
+    model::{CacheScope, ErrorCode},
+    service::{Peer, ServiceError, ServiceRole},
 };
 
 /// Maximum server-provided cache TTL honoured by the client response cache.
@@ -56,6 +56,9 @@ pub struct ClientCacheConfig {
     /// re-fetching (for example, network issues or server downtime). When this
     /// is enabled the client retains expired entries so it can fall back to the
     /// last known response instead of surfacing the transport or server error.
+    /// Only failures to obtain an answer qualify: transport errors, timeouts
+    /// and JSON-RPC internal errors (`-32603`). Any other JSON-RPC error is a
+    /// definitive answer and is always returned to the caller.
     /// A successful re-fetch always overwrites the stale entry.
     pub serve_stale_on_error: bool,
 }
@@ -223,6 +226,24 @@ fn retained_size(key: &str, value: &impl serde::Serialize, limit: usize) -> Opti
     Some(counter.bytes)
 }
 
+/// Whether a failed re-fetch may be answered from an expired cache entry.
+///
+/// Stale fallback covers failures to obtain an answer, analogous to HTTP
+/// `stale-if-error`: transport failures, timeouts and a server-side internal
+/// error (`-32603`, the JSON-RPC counterpart of an HTTP 5xx). Any other
+/// JSON-RPC error is the server's definitive answer for this request (for
+/// example invalid params or a missing resource) and must reach the caller
+/// rather than being masked by an older success. Local outcomes such as
+/// cancellation or an unexpected response type are never masked either.
+pub(crate) fn error_permits_stale_fallback(error: &ServiceError) -> bool {
+    match error {
+        ServiceError::TransportSend(_) | ServiceError::TransportClosed => true,
+        ServiceError::Timeout { .. } => true,
+        ServiceError::McpError(error) => error.code == ErrorCode::INTERNAL_ERROR,
+        _ => false,
+    }
+}
+
 pub(crate) type PeerResponseCache<R> = Arc<tokio::sync::RwLock<PeerResponseCacheState<R>>>;
 
 impl<R: ServiceRole> Peer<R> {
@@ -305,11 +326,20 @@ impl<R: ServiceRole> Peer<R> {
     /// Returns a cached response ignoring its TTL, for use as a fallback when a
     /// re-fetch fails (SEP-2549 permits serving stale responses on error).
     ///
-    /// Returns `None` when the cache is disabled or `serve_stale_on_error` is
-    /// turned off. The private partition is preferred over the public one. The
-    /// entry is left in place so repeated failures keep serving it until a
-    /// successful re-fetch overwrites it or a notification invalidates it.
-    pub(crate) async fn stale_cached_response(&self, logical_key: &str) -> Option<R::PeerResp> {
+    /// Returns `None` when the cache is disabled, `serve_stale_on_error` is
+    /// turned off, or `error` is a definitive answer from the server (see
+    /// [`error_permits_stale_fallback`]). The private partition is preferred
+    /// over the public one. The entry is left in place so repeated failures keep
+    /// serving it until a successful re-fetch overwrites it or a notification
+    /// invalidates it.
+    pub(crate) async fn stale_cached_response(
+        &self,
+        logical_key: &str,
+        error: &ServiceError,
+    ) -> Option<R::PeerResp> {
+        if !error_permits_stale_fallback(error) {
+            return None;
+        }
         let cache = self.response_cache.read().await;
         if !cache.config.enabled || !cache.config.serve_stale_on_error {
             return None;
@@ -557,5 +587,36 @@ mod tests {
         cache.config.max_total_bytes = 0;
         cache.trim_to_limit();
         assert!(cache.entries.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod stale_fallback_tests {
+    use super::*;
+    use crate::model::ErrorData;
+
+    #[test]
+    fn only_failures_to_obtain_an_answer_permit_stale_fallback() {
+        let transient = [
+            ServiceError::TransportClosed,
+            ServiceError::Timeout {
+                timeout: Duration::from_secs(1),
+            },
+            ServiceError::McpError(ErrorData::internal_error("down", None)),
+        ];
+        for error in &transient {
+            assert!(error_permits_stale_fallback(error), "{error:?}");
+        }
+        let definitive = [
+            ServiceError::McpError(ErrorData::invalid_params("bad", None)),
+            ServiceError::McpError(ErrorData::invalid_request("bad", None)),
+            ServiceError::McpError(ErrorData::resource_not_found("gone", None)),
+            ServiceError::McpError(ErrorData::new(ErrorCode(-32001), "app", None)),
+            ServiceError::Cancelled { reason: None },
+            ServiceError::UnexpectedResponse,
+        ];
+        for error in &definitive {
+            assert!(!error_permits_stale_fallback(error), "{error:?}");
+        }
     }
 }
