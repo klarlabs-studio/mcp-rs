@@ -1,7 +1,7 @@
 //! Bounded, process-local modern notification subscriptions.
 //! Each listener receives initial refresh hints, then only its accepted updates.
 use crate::model::SubscriptionFilter;
-use mcp_protocol::{ErrorData, model::ErrorCode, service::SubscriptionContext};
+use mote_rs_protocol::{ErrorData, model::ErrorCode, service::SubscriptionContext};
 use std::{
     collections::{BTreeMap, BTreeSet},
     num::NonZeroUsize,
@@ -279,7 +279,7 @@ impl SubscriptionHub {
     pub(crate) async fn listen(
         &self,
         context: SubscriptionContext,
-        tasks: Option<&mcp_protocol::task_manager::TaskManager>,
+        tasks: Option<&mote_rs_protocol::task_manager::TaskManager>,
     ) -> Result<(), ErrorData> {
         if !self.valid_request(context.requested()) {
             return Err(ErrorData::invalid_params(

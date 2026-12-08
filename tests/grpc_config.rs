@@ -1,7 +1,7 @@
 //! Configured gRPC admission, discovery and message limits on real HTTP/2 streams.
 #![cfg(all(feature = "grpc", feature = "client"))]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server,
     transport::grpc::{GrpcConfigError, GrpcServerConfig, GrpcService, proto, tonic},
 };

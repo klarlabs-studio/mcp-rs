@@ -1,6 +1,6 @@
 # Upstream provenance
 
-- Framework: https://github.com/klarlabs-studio/mcp-go
+- Framework: https://github.com/klarlabs-studio/mote
 - Inspected commit: `52fa5746759d3284a6950e2667915d05ae2c6682`
 - Snapshot inspected: 2026-10-17
 - License: MIT, Copyright (c) 2025 Felix Geelhaar; notice preserved in LICENSE.
@@ -36,12 +36,12 @@ encoding remain explicit gaps in `docs/compatibility.md`.
 
 ## Protocol engine provenance
 
-`crates/mcp-protocol` is a source fork of `rmcp` 3.5.1 from
+`crates/mote-rs-protocol` is a source fork of `rmcp` 3.5.1 from
 https://github.com/modelcontextprotocol/rust-sdk at commit
 `79437f291b2c44053d00dcd5db969fd0cca7c887`, `crates/rmcp/src`.
 The original authors retain their copyrights. The exact upstream license,
 including its Apache-2.0/MIT transition and documentation attribution terms, is
-preserved in `crates/mcp-protocol/UPSTREAM-LICENSE`.
+preserved in `crates/mote-rs-protocol/UPSTREAM-LICENSE`.
 
 This is an independently maintained source fork, not a clean-room rewrite or
 a registry SDK wrapper. All protocol implementation source is in this repository.
@@ -49,7 +49,7 @@ There is no runtime or development dependency on `rmcp` or `rmcp-macros`.
 Changed Rust files carry a modification notice. Changes include modern-only
 lifecycle policy, repository-owned names and feature selection. Upstream build
 hooks, integration tests, proc macros and unused authentication/platform adapters
-are not imported. Selected upstream unit tests are retained alongside the mcp-rs
+are not imported. Selected upstream unit tests are retained alongside the mote-rs
 regression suite and new modern-lifecycle tests.
 
 The framework's own code remains MIT licensed. Original protocol documentation

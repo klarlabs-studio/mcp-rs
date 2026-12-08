@@ -2,7 +2,7 @@
 #![cfg(all(feature = "client-go-mrtr", feature = "http"))]
 #![allow(clippy::unwrap_used)]
 use axum::{Router, body::Body, http::Response, routing::post};
-use mcp_rs::{
+use mote_rs::{
     client::go_mrtr::{Client, Config, Error},
     model::*,
 };

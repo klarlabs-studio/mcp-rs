@@ -2,7 +2,7 @@
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Client, Middleware, Server,
     model::RequestMetaObject,
     protocol::ServiceExt as _,
@@ -93,7 +93,7 @@ async fn skills_are_discovered_read_as_text_and_binary_and_advertise_the_extensi
     assert_eq!(skills[0].name, "demo-skill");
     assert_eq!(
         skills[0].entry_type,
-        mcp_rs::skills::SkillIndexType::SkillMd
+        mote_rs::skills::SkillIndexType::SkillMd
     );
     assert_eq!(skills[0].description, "A demo skill.");
     assert_eq!(skills[0].url, "skill://demo-skill/SKILL.md");
@@ -136,7 +136,7 @@ async fn visibility_hides_skills_from_index_and_reads() {
         .register_skill(SkillBundle::new("private-skill", PRIVATE_MD).unwrap())
         .unwrap();
     let server = server.with_visibility_policy(|_, target| match target {
-        mcp_rs::VisibilityTarget::Resource { uri, .. } => !uri.contains("private-skill"),
+        mote_rs::VisibilityTarget::Resource { uri, .. } => !uri.contains("private-skill"),
         _ => true,
     });
     let (client, task) = serve(server).await;
@@ -156,7 +156,7 @@ async fn visibility_hides_skills_from_index_and_reads() {
     let mut server = Server::new("skills", "1");
     server.register_skill(demo_bundle()).unwrap();
     let server = server.with_visibility_policy(|_, target| match target {
-        mcp_rs::VisibilityTarget::Resource { uri, .. } => uri != "skill://index.json",
+        mote_rs::VisibilityTarget::Resource { uri, .. } => uri != "skill://index.json",
         _ => true,
     });
     let (client, task) = serve(server).await;
@@ -286,15 +286,15 @@ async fn list_skills_rejects_malformed_and_wrong_schema_indexes_and_missing_inde
     stop(client, task).await;
 
     let malformed_shapes = [
-        vec![mcp_rs::model::ResourceContents::blob(
+        vec![mote_rs::model::ResourceContents::blob(
             "AA==",
             "skill://index.json",
         )],
         vec![
-            mcp_rs::model::ResourceContents::text("{}", "skill://index.json"),
-            mcp_rs::model::ResourceContents::text("{}", "skill://index.json"),
+            mote_rs::model::ResourceContents::text("{}", "skill://index.json"),
+            mote_rs::model::ResourceContents::text("{}", "skill://index.json"),
         ],
-        vec![mcp_rs::model::ResourceContents::text(
+        vec![mote_rs::model::ResourceContents::text(
             r#"{"$schema":"https://schemas.agentskills.io/discovery/0.2.0/schema.json","skills":[]}"#,
             "skill://elsewhere.json",
         )],

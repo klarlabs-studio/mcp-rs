@@ -1,6 +1,6 @@
 //! Modern SDK-backed tasks and multi-round request lifecycle integration.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::{
+use mote_rs::{
     Server, Session,
     model::*,
     protocol::{
@@ -13,18 +13,18 @@ use serde::Deserialize;
 use serde_json::json;
 use std::{collections::BTreeMap, time::Duration};
 
-fn assert_invalid_params(error: mcp_rs::protocol::service::ServiceError) {
-    let mcp_rs::protocol::service::ServiceError::McpError(error) = error else {
+fn assert_invalid_params(error: mote_rs::protocol::service::ServiceError) {
+    let mote_rs::protocol::service::ServiceError::McpError(error) = error else {
         panic!("expected MCP invalid-params error, got {error:?}")
     };
     assert_eq!(error.code, ErrorCode::INVALID_PARAMS);
 }
 #[derive(Deserialize, JsonSchema)]
 struct Input {}
-async fn modern<H: mcp_rs::protocol::ServerHandler>(
+async fn modern<H: mote_rs::protocol::ServerHandler>(
     server: H,
 ) -> (
-    mcp_rs::protocol::service::RunningService<mcp_rs::protocol::RoleClient, ClientConfig>,
+    mote_rs::protocol::service::RunningService<mote_rs::protocol::RoleClient, ClientConfig>,
     tokio::task::JoinHandle<()>,
 ) {
     let (client_io, server_io) = tokio::io::duplex(65536);
@@ -48,7 +48,10 @@ async fn modern<H: mcp_rs::protocol::ServerHandler>(
     (client, task)
 }
 async fn until(
-    client: &mcp_rs::protocol::service::RunningService<mcp_rs::protocol::RoleClient, ClientConfig>,
+    client: &mote_rs::protocol::service::RunningService<
+        mote_rs::protocol::RoleClient,
+        ClientConfig,
+    >,
     id: &str,
     status: TaskStatus,
 ) -> GetTaskResult {
@@ -153,7 +156,7 @@ async fn task_admission_rejects_clients_without_capability_before_spawning() {
     let client = ()
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -547,7 +550,7 @@ async fn malformed_task_requests_report_invalid_params_on_static_and_live_server
                 )))
                 .await
                 .unwrap_err();
-            let mcp_rs::protocol::service::ServiceError::McpError(error) = error else {
+            let mote_rs::protocol::service::ServiceError::McpError(error) = error else {
                 panic!("expected method-not-found");
             };
             assert_eq!(error.code, ErrorCode::METHOD_NOT_FOUND);
@@ -565,7 +568,7 @@ async fn malformed_task_requests_report_invalid_params_on_static_and_live_server
         )))
         .await
         .unwrap_err();
-    let mcp_rs::protocol::service::ServiceError::McpError(error) = error else {
+    let mote_rs::protocol::service::ServiceError::McpError(error) = error else {
         panic!("expected method-not-found");
     };
     assert_eq!(error.code, ErrorCode::METHOD_NOT_FOUND);

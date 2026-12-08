@@ -11,7 +11,7 @@ use axum::{
     routing::post,
 };
 use futures_util::{StreamExt, stream};
-use mcp_rs::{
+use mote_rs::{
     Client, Server,
     protocol::{
         model::ClientJsonRpcMessage,
@@ -159,7 +159,7 @@ async fn http_error_bodies_are_bounded_and_small_rpc_errors_are_preserved() {
     let fixture = Fixture::body(StatusCode::BAD_REQUEST, "application/json", body.clone()).await;
     assert!(matches!(
         fixture.send(body.len()).await.unwrap(),
-        StreamableHttpPostResponse::Json(mcp_rs::model::JsonRpcMessage::Error(_), _)
+        StreamableHttpPostResponse::Json(mote_rs::model::JsonRpcMessage::Error(_), _)
     ));
     assert_limit(fixture.send(body.len() - 1).await, body.len() - 1);
     fixture.close().await;
@@ -212,9 +212,9 @@ async fn configured_limit_covers_discovery_and_client_recovers_after_oversized_r
         .handler(|_, _: Empty| async { Ok("ok".to_owned()) })
         .unwrap();
     let stop = CancellationToken::new();
-    let mut config = mcp_rs::transport::HttpServerConfig::default();
+    let mut config = mote_rs::transport::HttpServerConfig::default();
     config.json_response = true;
-    let fixture = Fixture::router(mcp_rs::transport::http_router_with_config(
+    let fixture = Fixture::router(mote_rs::transport::http_router_with_config(
         server,
         stop.clone(),
         config,

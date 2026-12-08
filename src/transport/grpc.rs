@@ -2,7 +2,7 @@
 #[cfg(feature = "client")]
 use futures_util::TryStreamExt;
 use futures_util::{Stream, StreamExt};
-use mcp_protocol::{
+use mote_rs_protocol::{
     ServerHandler, ServiceExt,
     service::{RxJsonRpcMessage, ServiceRole, TxJsonRpcMessage},
     transport::Transport,
@@ -386,7 +386,7 @@ impl<R: ServiceRole> Transport<R> for GrpcTransport<R> {
 pub fn connect(
     mut client: proto::mcp_client::McpClient<tonic::transport::Channel>,
     metadata: tonic::metadata::MetadataMap,
-) -> GrpcTransport<mcp_protocol::RoleClient> {
+) -> GrpcTransport<mote_rs_protocol::RoleClient> {
     let (sender, receiver) = mpsc::channel(32);
     let mut request = tonic::Request::new(ReceiverStream::new(receiver));
     *request.metadata_mut() = metadata;
@@ -528,7 +528,7 @@ impl<H: ServerHandler + Clone> proto::mcp_server::Mcp for GrpcService<H> {
             })?;
         let (sender, receiver) = mpsc::channel(self.config.queue_capacity.get());
         let transport =
-            GrpcTransport::<mcp_protocol::RoleServer>::new(request.into_inner(), sender);
+            GrpcTransport::<mote_rs_protocol::RoleServer>::new(request.into_inner(), sender);
         let server = self.server.clone();
         let shutdown = self.shutdown.child_token();
         let handshake_timeout = self.config.handshake_timeout;

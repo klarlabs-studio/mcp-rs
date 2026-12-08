@@ -1,7 +1,7 @@
 //! Metadata identity/instructions across real SDK lifecycles and live snapshots.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server,
     model::*,
     protocol::{ServerHandler, ServiceExt},
@@ -174,7 +174,7 @@ async fn live_metadata_replacement_reaches_fresh_discovery_without_changing_capa
 
 #[tokio::test]
 async fn build_information_round_trips_without_changing_native_sdk_identity() {
-    let expected = mcp_rs::BuildInfo::new("abc123", "2026-10-17T10:00:00Z");
+    let expected = mote_rs::BuildInfo::new("abc123", "2026-10-17T10:00:00Z");
     let server = configured().with_build_info(expected.clone());
     let (client, task) = connect(server).await;
     let metadata = client.server_metadata().unwrap().unwrap();
@@ -186,7 +186,7 @@ async fn build_information_round_trips_without_changing_native_sdk_identity() {
         .await
         .unwrap();
     assert_eq!(
-        mcp_rs::ServerMetadata::from_discovery(&discovery)
+        mote_rs::ServerMetadata::from_discovery(&discovery)
             .unwrap()
             .unwrap(),
         metadata
@@ -200,22 +200,22 @@ async fn build_information_round_trips_without_changing_native_sdk_identity() {
 }
 #[tokio::test]
 async fn build_information_replacement_clearing_and_clones_are_isolated() {
-    let original = configured().with_build_info(mcp_rs::BuildInfo::new("first", ""));
+    let original = configured().with_build_info(mote_rs::BuildInfo::new("first", ""));
     for (server, expected) in [
         (
             original
                 .clone()
                 .with_server_info(Implementation::new("replacement", "2")),
-            Some(mcp_rs::BuildInfo::new("first", "")),
+            Some(mote_rs::BuildInfo::new("first", "")),
         ),
         (
             original
                 .clone()
-                .with_build_info(mcp_rs::BuildInfo::new("second", "")),
-            Some(mcp_rs::BuildInfo::new("second", "")),
+                .with_build_info(mote_rs::BuildInfo::new("second", "")),
+            Some(mote_rs::BuildInfo::new("second", "")),
         ),
         (original.clone().with_build_info(None), None),
-        (original, Some(mcp_rs::BuildInfo::new("first", ""))),
+        (original, Some(mote_rs::BuildInfo::new("first", ""))),
     ] {
         let (client, task) = connect(server).await;
         assert_eq!(
@@ -228,7 +228,7 @@ async fn build_information_replacement_clearing_and_clones_are_isolated() {
 #[tokio::test]
 async fn live_build_information_updates_keep_handshake_snapshot_and_capabilities() {
     let live = configured()
-        .with_build_info(mcp_rs::BuildInfo::new("first", ""))
+        .with_build_info(mote_rs::BuildInfo::new("first", ""))
         .into_live();
     let (client, task) = connect(live.clone()).await;
     let before = client
@@ -238,7 +238,7 @@ async fn live_build_information_updates_keep_handshake_snapshot_and_capabilities
         .unwrap();
     live.replace(
         live.snapshot()
-            .with_build_info(mcp_rs::BuildInfo::new("second", "")),
+            .with_build_info(mote_rs::BuildInfo::new("second", "")),
     );
     let after = client
         .peer()
@@ -246,7 +246,7 @@ async fn live_build_information_updates_keep_handshake_snapshot_and_capabilities
         .await
         .unwrap();
     assert_eq!(
-        mcp_rs::ServerMetadata::from_discovery(&after)
+        mote_rs::ServerMetadata::from_discovery(&after)
             .unwrap()
             .unwrap()
             .build_info
@@ -273,7 +273,7 @@ async fn live_build_information_updates_keep_handshake_snapshot_and_capabilities
         .await
         .unwrap();
     assert!(
-        mcp_rs::ServerMetadata::from_discovery(&cleared)
+        mote_rs::ServerMetadata::from_discovery(&cleared)
             .unwrap()
             .unwrap()
             .build_info

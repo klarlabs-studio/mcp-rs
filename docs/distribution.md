@@ -1,12 +1,12 @@
 # Source distribution — 0.1.0
 
 The locally validated distribution is a source bundle consumed through a Cargo
-path dependency. Registry packaging is also configured as `klarlabs-mcp` and
-`klarlabs-mcp-protocol`; Rust imports retain their original names. The framework
+path dependency. Registry packages are `mote-rs` and `mote-rs-protocol` (from
+0.3.0; previously `klarlabs-mcp` and `klarlabs-mcp-protocol`). The framework
 uses its own protocol engine in both source and registry distributions.
 See [publishing](publishing.md) for the registry release process and status links.
 
-The bundle includes `Cargo.lock`, the framework, `crates/mcp-protocol`, examples,
+The bundle includes `Cargo.lock`, the framework, `crates/mote-rs-protocol`, examples,
 fixtures, CI configuration, documentation and upstream license/provenance notices.
 It excludes Git internals, build output and local reference checkouts. Included
 TLS fixture keys are public loopback-only test identities.
@@ -24,7 +24,7 @@ This historical source bundle is separate from the crates.io packages generated
 by Cargo. Both registry packages use explicit file allowlists and retain their
 upstream licensing/provenance notices. CI verifies the complete workspace package
 dry run, including the versioned engine dependency, before release.
-The GitHub repository is [klarlabs-studio/mcp-rs](https://github.com/klarlabs-studio/mcp-rs).
+The GitHub repository is [klarlabs-studio/mote-rs](https://github.com/klarlabs-studio/mote-rs).
 A configured workflow is not proof of publication; verify versions on crates.io.
 
 Release evidence is in [acceptance-report.json](acceptance-report.json). The

@@ -1,0 +1,55 @@
+[package]
+name = "klarlabs-mcp-protocol"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.89"
+publish = ["crates-io"]
+repository = "https://github.com/klarlabs-studio/mote-rs"
+homepage = "https://klarlabs-studio.github.io/mote-rs/"
+readme = "README.md"
+categories = ["api-bindings", "asynchronous"]
+include = ["/Cargo.toml", "/README.md", "/src/**", "/tests/**"]
+license = "Apache-2.0 AND MIT"
+description = "Deprecated: renamed to mote-rs-protocol (Mote: Model Context Protocol for Rust). Re-exports it as mcp_protocol."
+keywords = ["mcp", "mote", "deprecated", "model-context", "json-rpc"]
+
+[lib]
+name = "mcp_protocol"
+
+# Every mote-rs-protocol feature, forwarded under the same name. Kept in step
+# by tests/compat_forwarding.py --check.
+[features]
+default = ["mote-rs-protocol/default"]
+"__reqwest" = ["mote-rs-protocol/__reqwest"]
+client = ["mote-rs-protocol/client"]
+client-side-sse = ["mote-rs-protocol/client-side-sse"]
+elicitation = ["mote-rs-protocol/elicitation"]
+reqwest = ["mote-rs-protocol/reqwest"]
+schemars = ["mote-rs-protocol/schemars"]
+server = ["mote-rs-protocol/server"]
+server-side-http = ["mote-rs-protocol/server-side-http"]
+tower = ["mote-rs-protocol/tower"]
+transport-async-rw = ["mote-rs-protocol/transport-async-rw"]
+transport-child-process = ["mote-rs-protocol/transport-child-process"]
+transport-io = ["mote-rs-protocol/transport-io"]
+transport-streamable-http-client = ["mote-rs-protocol/transport-streamable-http-client"]
+transport-streamable-http-client-reqwest = ["mote-rs-protocol/transport-streamable-http-client-reqwest"]
+transport-streamable-http-server = ["mote-rs-protocol/transport-streamable-http-server"]
+transport-streamable-http-server-session = ["mote-rs-protocol/transport-streamable-http-server-session"]
+transport-worker = ["mote-rs-protocol/transport-worker"]
+
+[dependencies]
+mote-rs-protocol = { version = "0.3", path = "../../mote-rs-protocol", default-features = false }
+
+[dev-dependencies]
+mote-rs-protocol = { version = "0.3", path = "../../mote-rs-protocol", default-features = false }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "io-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[[test]]
+name = "v0_2_program"
+required-features = ["client", "server"]

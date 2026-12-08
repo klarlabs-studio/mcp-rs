@@ -27,7 +27,7 @@ jobs:
         run: |
           touch target/doc/.nojekyll
           cat > target/doc/index.html <<'HTML'
-          <!doctype html><html lang="en"><meta charset="utf-8"><title>mcp-rs API documentation</title><meta http-equiv="refresh" content="0;url=mcp_rs/"><a href="mcp_rs/">mcp-rs API documentation</a></html>
+          <!doctype html><html lang="en"><meta charset="utf-8"><title>Mote for Rust (mote-rs) API documentation</title><meta http-equiv="refresh" content="0;url=mote_rs/"><a href="mote_rs/">Mote for Rust (mote-rs) API documentation</a></html>
           HTML
       - uses: actions/upload-pages-artifact@v3
         with:

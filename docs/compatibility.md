@@ -1,5 +1,5 @@
 > Current architecture: `mcp-rs` owns its protocol engine in
-> `crates/mcp-protocol`, an attributed source fork of rmcp 3.5.1. There is no
+> `crates/mote-rs-protocol`, an attributed source fork of rmcp 3.5.1. There is no
 > external rmcp dependency. References below to rmcp/SDK wire shapes describe the
 > inherited implementation and historical comparisons. Native task-ID subscriptions
 > and progressive `tools/list` are implemented in the owned engine.
@@ -191,7 +191,7 @@ not enable it. No connection-wide client identity or capability state is synthes
   three through `*_with_mrtr_limits`; round-only helpers retain the other defaults.
   The typed `Client::call_with_mrtr_limits`, `call_raw_with_mrtr_limits` and
   `TypedTool::call_with_mrtr_limits` forward per-operation budgets to the same
-  native loop. `mcp_rs::MrtrLimits` re-exports the engine's type. Overrides do not
+  native loop. `mote_rs::MrtrLimits` re-exports the engine's type. Overrides do not
   change connection or handle defaults; typed decoding and native execution status
   follow their ordinary call methods. Inputs are validated before zero-round
   rejection, and `call_once` continues to return a single native response.

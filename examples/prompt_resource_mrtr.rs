@@ -1,5 +1,5 @@
 //! Deterministic modern prompt/resource MRTR wire fixture.
-use mcp_rs::{Server, Session, model::*, transport};
+use mote_rs::{Server, Session, model::*, transport};
 use serde_json::json;
 use std::collections::BTreeMap;
 use tokio_util::sync::CancellationToken;

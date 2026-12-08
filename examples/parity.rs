@@ -1,5 +1,5 @@
 //! Server matching tests/go-reference/main.go for cross-language wire fixtures.
-use mcp_rs::{Server, model::*, transport};
+use mote_rs::{Server, model::*, transport};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -68,7 +68,7 @@ struct DiscoveryInput {
     q: String,
 }
 
-fn discovery_application() -> Result<Server, mcp_rs::RegistrationError> {
+fn discovery_application() -> Result<Server, mote_rs::RegistrationError> {
     let mut server = Server::new("discovery-fixture", "1");
     for (name, description, tags, deferred) in [
         (
@@ -107,11 +107,11 @@ fn discovery_application() -> Result<Server, mcp_rs::RegistrationError> {
             .handler(|_, input: DiscoveryInput| async move { Ok(input.q) })?;
     }
     Ok(server.with_visibility_policy(
-        |_, target| !matches!(target, mcp_rs::VisibilityTarget::Tool { name } if name == "page_000"),
+        |_, target| !matches!(target, mote_rs::VisibilityTarget::Tool { name } if name == "page_000"),
     ))
 }
 
-fn application() -> Result<Server, mcp_rs::RegistrationError> {
+fn application() -> Result<Server, mote_rs::RegistrationError> {
     let mut server = Server::new("parity-fixture", "1");
     server
         .tool("hello")
@@ -121,7 +121,7 @@ fn application() -> Result<Server, mcp_rs::RegistrationError> {
                 ctx.peer
                     .notify_tool_list_changed()
                     .await
-                    .map_err(|error| mcp_rs::ToolError::new(error.to_string()))?;
+                    .map_err(|error| mote_rs::ToolError::new(error.to_string()))?;
             }
             Ok(format!("Hello {}", input.name))
         })?;
@@ -209,7 +209,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             .is_some_and(|arg| arg == "--subscription-stdio")
         {
             transport::serve_stdio(
-                application()?.with_subscription_hub(mcp_rs::SubscriptionHub::default()),
+                application()?.with_subscription_hub(mote_rs::SubscriptionHub::default()),
                 shutdown,
             )
             .await?;
@@ -217,17 +217,17 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             transport::serve_stdio(discovery_application()?, shutdown).await?;
         } else if args.first().is_some_and(|arg| arg == "--visibility-stdio") {
             let server = application()?.with_visibility_policy(|_, target| match target {
-                mcp_rs::VisibilityTarget::Tool { name } => name != "page_000",
-                mcp_rs::VisibilityTarget::Resource { registered_uri, .. } => {
+                mote_rs::VisibilityTarget::Tool { name } => name != "page_000",
+                mote_rs::VisibilityTarget::Resource { registered_uri, .. } => {
                     registered_uri != "users://{id}"
                 }
-                mcp_rs::VisibilityTarget::Prompt { name } => name != "greet",
+                mote_rs::VisibilityTarget::Prompt { name } => name != "greet",
                 _ => false,
             });
             transport::serve_stdio(server, shutdown).await?;
         } else if args.first().is_some_and(|arg| arg == "--metadata-stdio") {
             let server = application()?
-                .with_build_info(mcp_rs::BuildInfo::new("abc123", "2026-10-17T10:00:00Z"))
+                .with_build_info(mote_rs::BuildInfo::new("abc123", "2026-10-17T10:00:00Z"))
                 .with_title("Research 🦀")
                 .with_description("Track papers, code, and videos")
                 .with_website_url("https://example.test/research")
@@ -287,7 +287,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                         ("archive-targz", "archive-targz.tar.gz"),
                         ("archive-tgz", "archive-tgz.tgz"),
                     ] {
-                        server.register_skill_archive(mcp_rs::skills::SkillArchive::from_file(
+                        server.register_skill_archive(mote_rs::skills::SkillArchive::from_file(
                             skill_path,
                             archives.join(file),
                         )?)?;
@@ -304,7 +304,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 }
                 #[cfg(feature = "http")]
                 "--server-card-http" => {
-                    use mcp_rs::server_card::{Remote, ServerCard};
+                    use mote_rs::server_card::{Remote, ServerCard};
                     let identity = Implementation::new("card-fixture", "1")
                         .with_description("Discover research tools")
                         .with_title("Research")

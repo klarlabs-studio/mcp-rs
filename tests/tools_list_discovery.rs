@@ -1,7 +1,7 @@
 //! Progressive discovery through ordinary MCP requests, including response caching.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, LiveServer, Server, VisibilityTarget,
     model::*,
     protocol::{ServerHandler, ServiceExt, service::ServiceError},
@@ -174,7 +174,7 @@ async fn live_list_uses_current_registry_and_visibility_and_fails_closed() {
     // Exercise server failures directly; the default client permits stale-on-error.
     client
         .peer()
-        .set_response_cache_config(mcp_rs::protocol::service::ClientCacheConfig::disabled())
+        .set_response_cache_config(mote_rs::protocol::service::ClientCacheConfig::disabled())
         .await;
     let query = params(json!({"group":"billing","detail":"full"}));
     assert_eq!(

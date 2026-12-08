@@ -1,7 +1,7 @@
 //! Missing-core feature tests and typed client round trips.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::protocol::ClientServiceExt as _;
-use mcp_rs::{Server, model::*, protocol::ServiceExt};
+use mote_rs::protocol::ClientServiceExt as _;
+use mote_rs::{Server, model::*, protocol::ServiceExt};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -22,7 +22,7 @@ struct Count {
 async fn connect(
     server: Server,
 ) -> (
-    mcp_rs::protocol::service::RunningService<mcp_rs::protocol::RoleClient, ()>,
+    mote_rs::protocol::service::RunningService<mote_rs::protocol::RoleClient, ()>,
     tokio::task::JoinHandle<()>,
 ) {
     let (client_io, server_io) = tokio::io::duplex(65536);
@@ -33,7 +33,7 @@ async fn connect(
     (
         ().serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -304,7 +304,7 @@ async fn typed_client_handles_structured_values_raw_strings_and_execution_failur
         let service = server.serve(server_io).await.unwrap();
         service.waiting().await.unwrap();
     });
-    let client = mcp_rs::Client::connect(client_io).await.unwrap();
+    let client = mote_rs::Client::connect(client_io).await.unwrap();
     let input = Name {
         name: "Felix".into(),
     };
@@ -318,11 +318,11 @@ async fn typed_client_handles_structured_values_raw_strings_and_execution_failur
     assert_eq!(output, "\"quoted\"");
     assert!(matches!(
         client.call::<_, String>("fail", &input).await,
-        Err(mcp_rs::ClientError::ToolFailure(_))
+        Err(mote_rs::ClientError::ToolFailure(_))
     ));
     assert!(matches!(
         client.call::<_, String>("text", &42).await,
-        Err(mcp_rs::ClientError::InvalidInput)
+        Err(mote_rs::ClientError::InvalidInput)
     ));
     client.close().await.unwrap();
     task.await.unwrap();
@@ -345,7 +345,7 @@ async fn live_registry_updates_reach_existing_connections() {
     let client = ()
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -410,7 +410,7 @@ async fn replacing_a_live_registry_does_not_cancel_inflight_requests() {
     let client = ()
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -441,10 +441,10 @@ async fn size_limits_prevent_execution_and_observers_record_failures() {
     let events = Arc::new(std::sync::Mutex::new(vec![]));
     let audit = events.clone();
     let mut server = Server::new("limits", "1")
-        .with_middleware(mcp_rs::middleware::observe(move |event| {
+        .with_middleware(mote_rs::middleware::observe(move |event| {
             audit.lock().unwrap().push(event)
         }))
-        .with_middleware(mcp_rs::middleware::size_limit(20));
+        .with_middleware(mote_rs::middleware::size_limit(20));
     server
         .tool("work")
         .handler(move |_, _: Name| {
@@ -476,7 +476,7 @@ async fn size_limits_prevent_execution_and_observers_record_failures() {
 
 #[tokio::test]
 async fn shared_rate_limiter_rejects_excess_calls() {
-    let limiter = mcp_rs::middleware::rate_limit(
+    let limiter = mote_rs::middleware::rate_limit(
         std::num::NonZeroU32::new(1).unwrap(),
         std::time::Duration::from_secs(60),
     )
@@ -498,7 +498,7 @@ async fn shared_rate_limiter_rejects_excess_calls() {
             .is_err()
     );
     assert!(
-        mcp_rs::middleware::rate_limit(
+        mote_rs::middleware::rate_limit(
             std::num::NonZeroU32::new(1).unwrap(),
             std::time::Duration::ZERO
         )
@@ -521,7 +521,7 @@ async fn typed_client_connects_over_real_loopback_http_and_closes_cleanly() {
     let address = listener.local_addr().unwrap();
     let stop = shutdown.clone();
     let task = tokio::spawn(async move {
-        mcp_rs::transport::serve_http(server, listener, stop)
+        mote_rs::transport::serve_http(server, listener, stop)
             .await
             .unwrap();
     });
@@ -529,8 +529,8 @@ async fn typed_client_connects_over_real_loopback_http_and_closes_cleanly() {
         .timeout(std::time::Duration::from_secs(5))
         .build()
         .unwrap();
-    let config=mcp_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(format!("http://{address}/mcp"));
-    let client = mcp_rs::Client::http(http, config).await.unwrap();
+    let config=mote_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(format!("http://{address}/mcp"));
+    let client = mote_rs::Client::http(http, config).await.unwrap();
     let output: String = client
         .call(
             "hello",

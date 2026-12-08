@@ -1,67 +1,91 @@
 # Publishing to crates.io
 
-Repository: https://github.com/klarlabs-studio/mcp-rs
+Repository: https://github.com/klarlabs-studio/mote-rs
 
-| Package | Rust import | Version |
-| --- | --- | --- |
-| `klarlabs-mcp` | `mcp_rs` | `0.2.0` |
-| `klarlabs-mcp-protocol` | `mcp_protocol` | `0.2.0` |
+| Package | Rust import | Version | Role |
+| --- | --- | --- | --- |
+| `mote-rs-protocol` | `mote_rs_protocol` | `0.3.0` | protocol engine |
+| `mote-rs` | `mote_rs` | `0.3.0` | framework |
+| `klarlabs-mcp-protocol` | `mcp_protocol` | `0.3.0` | deprecated shim, re-exports `mote-rs-protocol` |
+| `klarlabs-mcp` | `mcp_rs` | `0.3.0` | deprecated shim, re-exports `mote-rs` |
 
-The unprefixed names are already owned by unrelated crates.io users (hyphens and
-underscores are equivalent there). Both packages restrict publication to
-`crates-io`; the framework aliases its versioned, repository-owned engine dependency.
-Package contents explicitly include source, fixtures needed by shipped examples,
-README files and license/provenance notices; build caches and CI metadata are excluded.
+`mote` itself belongs to an unrelated crate, hence `mote-rs`; see
+[ADR 0001](adr/0001-crate-names-mote-rs.md). All four packages restrict
+publication to `crates-io`. Package contents explicitly include source, fixtures
+needed by shipped examples, README files and license/provenance notices; build
+caches and CI metadata are excluded.
 
-## First publication
+## Order
 
-1. Sign in to crates.io, verify your account email and create a short-lived API
-   token scoped to publishing these two package names (including creating them).
-2. Run `cargo login` locally to publish from a trusted checkout, or add the token
-   as the repository Actions secret `CRATES_IO_TOKEN` for tag-based publication.
-   Never commit tokens or paste them into issues/chat.
-3. On Rust 1.90 or newer, run:
+Publication order is fixed and implemented by
+[`.github/scripts/publish_crates.py`](../.github/scripts/publish_crates.py):
+
+1. `mote-rs-protocol`
+2. `mote-rs` (depends on 1)
+3. `klarlabs-mcp-protocol` (depends on 1)
+4. `klarlabs-mcp` (depends on 2)
+
+The script skips a crate whose manifest version is already on crates.io. A rerun
+after a partial failure therefore continues where it stopped, and later 0.3.x
+releases publish only the Mote crates: the shims stay at 0.3.0 and pick up the
+new version through their `"0.3"` requirement.
+
+## Release checklist
+
+1. On a branch, set the same version in `Cargo.toml` and
+   `crates/mote-rs-protocol/Cargo.toml`, the `mote-rs-protocol` requirement in
+   `Cargo.toml`, and add the changelog entry. Merge it through a pull request.
+2. On the merged commit, confirm that `Required checks` is green, then locally
+   (Rust 1.90 or newer for workspace packaging):
 
    ```sh
-   cargo publish --locked --workspace --all-features --dry-run
+   python3 tests/compat_forwarding.py --check
+   cargo package --locked --workspace --all-features
+   python3 .github/scripts/publish_crates.py verify-tag vX.Y.Z
+   python3 .github/scripts/publish_crates.py plan
    ```
 
-   This packages and builds both crates against their packaged dependency,
-   without uploading anything. CI requires this check alongside stable/MSRV tests.
-   The library itself still supports Rust 1.89; workspace publication uses newer Cargo.
-4. Review green required checks on the release commit, verify both manifest
-   versions match, and create the matching `v0.1.0` tag. The tag workflow repeats
-   package verification and the complete acceptance gate, publishes the protocol
-   engine before the framework, and creates the GitHub source release.
-
-   For an explicitly authorized local publication from a clean validated checkout:
+   `cargo package` builds all four packages against their packaged
+   dependencies without uploading anything. `plan` lists what the release will
+   publish.
+3. Tag exactly that merged, tested commit and push the tag:
 
    ```sh
-   cargo publish --locked --workspace --all-features
+   git tag -a vX.Y.Z -m "vX.Y.Z" <merged-commit>
+   git push origin vX.Y.Z
    ```
 
-5. Verify both registry versions and a fresh consumer build:
-   https://crates.io/crates/klarlabs-mcp and
-   https://crates.io/crates/klarlabs-mcp-protocol.
+   The `Release` workflow verifies the tag, packages all crates, reruns the
+   complete acceptance gate against the pinned Go reference, publishes in the
+   order above with the `CRATES_IO_TOKEN` repository secret, and creates the
+   GitHub source release with checksums.
+4. Verify each published crate: version and repository link on crates.io, the
+   docs.rs build, and a fresh consumer build. For the shims, also check that a
+   new project with `klarlabs-mcp = "0.3"` and `use mcp_rs::…` still builds.
 
 Publication is not implied by this document or by an enabled workflow. Registry
-versions are authoritative. No acceptance or CI dry-run command uploads crates.
+versions are authoritative. No acceptance or CI command uploads crates.
 
-## Recovery and future releases
+## Recovery
 
-Cargo publishes in dependency order, but publishing multiple crates is not atomic.
-If publication fails after the protocol package succeeds, verify that version and
-its source/checksum first, then publish only the remaining framework package:
+Publishing several crates is not atomic. If the workflow fails part-way, check
+what reached crates.io (`publish_crates.py plan`) before doing anything else. Do
+not bump versions to hide a failed upload, and never yank as a recovery step:
+published versions cannot be overwritten, and yanking needs the owner's
+decision. Once the cause is fixed, rerun the release job; already published
+crates are skipped.
 
-```sh
-cargo publish --locked --all-features -p klarlabs-mcp
-```
+## Shim lifecycle
 
-Do not blindly retry a whole release or bump versions to conceal a failed upload.
-Published versions cannot be overwritten. For later releases, update both manifests
-and the engine dependency requirement together, then run the same checks.
+The shims follow the lifecycle in [ADR 0001](adr/0001-crate-names-mote-rs.md):
+no new shim releases for 0.3.x; at `mote-rs` 0.4.0 the shims are frozen and
+their source leaves `main` (`verify-tag` refuses a 0.4 tag while a shim still
+requires `"0.3"`). Neither the shims nor any old `klarlabs-mcp` version is
+ever yanked.
 
-After the initial publication, crates.io trusted publishing can replace the token:
-configure each crate for `klarlabs-studio/mcp-rs`, workflow `release.yml`, and update
-the workflow to request `id-token: write` and exchange OIDC credentials. Until that
-configuration exists on both crates, the explicit scoped repository secret is used.
+## Trusted publishing
+
+crates.io trusted publishing can replace the token: configure each of the four
+crates for `klarlabs-studio/mote-rs`, workflow `release.yml`, then grant the
+workflow `id-token: write` and exchange the OIDC token for a short-lived one.
+Until that exists on every crate, the scoped `CRATES_IO_TOKEN` secret is used.

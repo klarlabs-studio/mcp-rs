@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used)]
 
 use axum::http::{HeaderMap, HeaderName, HeaderValue};
-use mcp_rs::Server;
+use mote_rs::Server;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use std::sync::{
@@ -30,7 +30,7 @@ async fn fixture() -> (
     let calls = Arc::new(AtomicUsize::new(0));
     let stop = CancellationToken::new();
     let mut server = Server::new("http-routing", "1")
-        .with_result_cache(60_000, mcp_rs::model::CacheScope::Public);
+        .with_result_cache(60_000, mote_rs::model::CacheScope::Public);
     let invoked = calls.clone();
     server
         .tool("deploy")
@@ -40,7 +40,7 @@ async fn fixture() -> (
             async move { Ok(input.region) }
         })
         .unwrap();
-    let router = mcp_rs::transport::http_router(server, stop.clone());
+    let router = mote_rs::transport::http_router(server, stop.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}/mcp", listener.local_addr().unwrap());
     let shutdown = stop.clone();
@@ -274,8 +274,8 @@ async fn modern_requests_cross_independent_instances_without_transport_sessions(
 #[cfg(feature = "client-http")]
 #[tokio::test]
 async fn deferred_http_discovery_preserves_names_and_full_schema_restores_routing_headers() {
-    use mcp_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig;
-    use mcp_rs::{Client, model::ListToolsRequestParams};
+    use mote_rs::protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig;
+    use mote_rs::{Client, model::ListToolsRequestParams};
     let (_, url, calls, stop, task) = fixture().await;
     let client = Client::http(
         reqwest::Client::new(),

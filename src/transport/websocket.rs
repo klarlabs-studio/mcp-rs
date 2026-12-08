@@ -3,7 +3,7 @@ use futures_util::{
     SinkExt, StreamExt,
     stream::{SplitSink, SplitStream},
 };
-use mcp_protocol::{
+use mote_rs_protocol::{
     ServerHandler, ServiceExt,
     service::{RxJsonRpcMessage, ServiceRole, TxJsonRpcMessage},
     transport::Transport,
@@ -324,7 +324,7 @@ async fn serve_connection<H, Fut, S>(
         .await?;
         Ok::<_, Box<dyn std::error::Error + Send + Sync>>(
             super::Modern(server)
-                .serve(WebSocketTransport::<mcp_protocol::RoleServer, _>::new(
+                .serve(WebSocketTransport::<mote_rs_protocol::RoleServer, _>::new(
                     socket,
                 ))
                 .await?,

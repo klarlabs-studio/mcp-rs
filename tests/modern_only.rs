@@ -1,7 +1,7 @@
 //! Modern-only negotiation and retired-protocol rejection regressions.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server,
     model::*,
     protocol::{ServerHandler, ServiceExt},
@@ -104,7 +104,7 @@ async fn static_and_live_servers_reject_initialize_and_advertise_only_modern_dis
             .err()
             .unwrap();
         assert!(
-            matches!(error, mcp_rs::protocol::service::ServiceError::McpError(error) if error.code == ErrorCode::INVALID_PARAMS)
+            matches!(error, mote_rs::protocol::service::ServiceError::McpError(error) if error.code == ErrorCode::INVALID_PARAMS)
         );
         client.close().await.unwrap();
         job.await.unwrap();

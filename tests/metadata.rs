@@ -1,6 +1,6 @@
 //! Metadata decoding remains available without client or transport features.
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{BuildInfo, ServerMetadata, model::*};
+use mote_rs::{BuildInfo, ServerMetadata, model::*};
 use serde_json::json;
 
 #[test]

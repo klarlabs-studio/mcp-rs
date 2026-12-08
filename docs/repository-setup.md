@@ -1,12 +1,13 @@
 # GitHub repository setup
 
-Repository: https://github.com/klarlabs-studio/mcp-rs
+Repository: https://github.com/klarlabs-studio/mote-rs
 
-The setup follows `klarlabs-studio/mcp-go` while retaining Rust-specific checks.
+The setup follows `klarlabs-studio/mote` (Mote for Go) while retaining Rust-specific checks.
 The repository is public with `main` as its default branch, issues/projects/wiki,
 merge/squash/rebase options and automatic merge support. Source and licensing
-remain independent of GitHub hosting. Registry publication uses the available
-`klarlabs-mcp` and `klarlabs-mcp-protocol` names with unchanged Rust import names.
+remain independent of GitHub hosting. Registry publication uses `mote-rs` and `mote-rs-protocol`;
+`klarlabs-mcp` and `klarlabs-mcp-protocol` remain as deprecated re-export shims
+(see [ADR 0001](adr/0001-crate-names-mote-rs.md)).
 
 ## Main branch
 
@@ -28,7 +29,7 @@ individual publication jobs request only their required write permissions.
 
 The Pages workflow builds Rust API documentation from both workspace packages,
 with documentation warnings denied, and deploys it to
-https://klarlabs-studio.github.io/mcp-rs/.
+https://klarlabs-studio.github.io/mote-rs/.
 
 Version tags run a complete acceptance gate before publishing a GitHub source
 release, acceptance report and SHA256 checksums. Both crate versions must match

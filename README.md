@@ -1,14 +1,39 @@
-# mcp-rs
+# Mote: Model Context Protocol for Rust
 
-[![CI](https://github.com/klarlabs-studio/mcp-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/klarlabs-studio/mcp-rs/actions/workflows/ci.yml) · [API documentation](https://klarlabs-studio.github.io/mcp-rs/)
+[![CI](https://github.com/klarlabs-studio/mote-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/klarlabs-studio/mote-rs/actions/workflows/ci.yml) · [crates.io](https://crates.io/crates/mote-rs) · [API documentation](https://klarlabs-studio.github.io/mote-rs/)
 
-A Rust application-framework port of [klarlabs-studio/mcp-go](https://github.com/klarlabs-studio/mcp-go).
+| | |
+|---|---|
+| Package / import | `mote-rs` / `mote_rs` |
+| Protocol engine | `mote-rs-protocol` / `mote_rs_protocol` (re-exported as `mote_rs::protocol`) |
+| Repository | [github.com/klarlabs-studio/mote-rs](https://github.com/klarlabs-studio/mote-rs) |
+| First release under this name | 0.3.0 (same API as `klarlabs-mcp` 0.2.x) |
+| Go counterpart | [Mote for Go](https://github.com/klarlabs-studio/mote), `go.klarlabs.de/mote` |
+
+```toml
+[dependencies]
+mote-rs = "0.3"
+```
+
+**Which crate is this?** Mote is an independent Rust framework for MCP servers
+and clients from Klarlabs, the Rust counterpart of Mote for Go. It is not the
+unrelated [`mote`](https://crates.io/crates/mote) crate, and it is not the
+official Rust SDK [`rmcp`](https://crates.io/crates/rmcp). Its protocol engine
+is an attributed source fork of rmcp 3.5.1, maintained here. Mote does not
+depend on `rmcp`, and code written for one does not compile against the other.
+
+> **Coming from `klarlabs-mcp`?** Mote was published as `klarlabs-mcp` /
+> `klarlabs-mcp-protocol` (imports `mcp_rs` / `mcp_protocol`) up to 0.2.x. The
+> API is unchanged; only the package and import names are new. Existing code
+> keeps compiling: `klarlabs-mcp` 0.3.0 is a deprecated shim that re-exports
+> Mote. See [Migrating from klarlabs-mcp](#migrating-from-klarlabs-mcp) and
+> [docs/MIGRATION.md](docs/MIGRATION.md).
 
 An independent Rust implementation with a typed fluent server API and an
-in-repository protocol engine in `crates/mcp-protocol`. There is no dependency
+in-repository protocol engine in `crates/mote-rs-protocol`. There is no dependency
 on the `rmcp` or `rmcp-macros` packages. The engine is an attributed source fork
 of rmcp 3.5.1, maintained here; see [provenance and licensing](UPSTREAM.md).
-This is a tested core parity milestone, **not full mcp-go feature parity**.
+This is a tested core parity milestone, **not full feature parity with Mote for Go**.
 
 **Protocol policy: MCP 2026-07-28 only, using `server/discover`.**
 The protocol engine rejects `initialize`; clients never fall back to it.
@@ -16,12 +41,12 @@ Legacy task APIs, split HTTP/SSE, roots, and sampling are outside this port.
 Some inherited model types remain for decoding and rejecting retired messages;
 they do not imply support for those protocols.
 
-`mcp-protocol` owns JSON-RPC, discovery, lifecycle, task management, and the
+`mote-rs-protocol` owns JSON-RPC, discovery, lifecycle, task management, and the
 stdio/HTTP transports. Optional WebSocket and gRPC adapters use the same engine.
-Advanced applications access it through `mcp_rs::protocol` and `mcp_rs::model`.
+Advanced applications access it through `mote_rs::protocol` and `mote_rs::model`.
 
 ```rust
-use mcp_rs::{Server, ToolError, schemars::JsonSchema};
+use mote_rs::{Server, ToolError, schemars::JsonSchema};
 use serde::Deserialize;
 
 #[derive(Deserialize, JsonSchema)]
@@ -34,7 +59,7 @@ server.tool("hello")
     .handler(|_ctx, input: Hello| async move {
         Ok::<_, ToolError>(format!("Hello {}", input.name))
     })?;
-Ok::<(), mcp_rs::RegistrationError>(())
+Ok::<(), mote_rs::RegistrationError>(())
 ```
 
 ## Run
@@ -48,26 +73,51 @@ python3 tests/transport_smoke.py
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 ```
 
-The repository is [klarlabs-studio/mcp-rs](https://github.com/klarlabs-studio/mcp-rs).
-The crates.io package names are `klarlabs-mcp` and `klarlabs-mcp-protocol`;
-Rust imports remain `mcp_rs` and `mcp_protocol`. For a published release:
+For a published release:
 
 ```toml
 [dependencies]
-mcp-rs = { package = "klarlabs-mcp", version = "0.2" }
+mote-rs = "0.3"
 serde = { version = "1", features = ["derive"] }
 schemars = "1"
 ```
 
-Check [crates.io](https://crates.io/crates/klarlabs-mcp) for publication status.
 For development, clone the repository and use a local path dependency:
 
 ```toml
 [dependencies]
-mcp-rs = { path = "../mcp-rs" }
+mote-rs = { path = "../mote-rs" }
 serde = { version = "1", features = ["derive"] }
 schemars = "1"
 ```
+
+## Migrating from klarlabs-mcp
+
+Only the names changed. Update `Cargo.toml`:
+
+```toml
+[dependencies]
+# before
+mcp-rs = { package = "klarlabs-mcp", version = "0.2" }
+# after
+mote-rs = "0.3"
+```
+
+Then replace the import name, `use mcp_rs::` with `use mote_rs::` (and
+`mcp_protocol::` with `mote_rs_protocol::` if you use the engine directly):
+
+```sh
+# from a clean git checkout, so `git diff` shows every change
+rg -l0 --type rust '\bmcp_(rs|protocol)\b' \
+  | xargs -0 perl -pi -e 's/\bmcp_protocol\b/mote_rs_protocol/g; s/\bmcp_rs\b/mote_rs/g'
+```
+
+No time pressure: `klarlabs-mcp` / `klarlabs-mcp-protocol` 0.3.0 re-export
+Mote under the old import names and receive every 0.3.x fix. They stop at 0.3.x
+and are never yanked. Wire behaviour is unchanged (for example the client
+implementation name stays `mcp-rs`). Details, the shim lifecycle and a
+Cargo-rename alternative are in [docs/MIGRATION.md](docs/MIGRATION.md) and
+[ADR 0001](docs/adr/0001-crate-names-mote-rs.md).
 
 ## Application API
 
@@ -130,7 +180,7 @@ Use `http_router_with_config` or `serve_http_with_config` with
 `transport::HttpServerConfig` to configure modern HTTP admission and responses:
 
 ```rust
-use mcp_rs::{Server, transport::{HttpServerConfig, http_router_with_config}};
+use mote_rs::{Server, transport::{HttpServerConfig, http_router_with_config}};
 use tokio_util::sync::CancellationToken;
 let mut policy = HttpServerConfig::default();
 policy.allowed_hosts = vec!["mcp.example.com:443".into()];
@@ -165,7 +215,7 @@ Default features enable `stdio`, `http`, and `client`. For an embedded framework
 transport dependencies:
 
 ```toml
-mcp-rs = { path = "../mcp-rs", default-features = false }
+mote-rs = { path = "../mote-rs", default-features = false }
 ```
 
 Enable only `features = ["stdio"]` or `["http"]` as needed. The `client` feature enables typed clients and is included in the defaults.
@@ -313,10 +363,10 @@ are shared by adapter clones. The handshake includes discovery and the first
 ordinary MCP request; it does not limit established-session lifetime. For example:
 
 ```rust
-let mut limits = mcp_rs::transport::grpc::GrpcServerConfig::default();
+let mut limits = mote_rs::transport::grpc::GrpcServerConfig::default();
 limits.max_streams = std::num::NonZeroUsize::new(64).unwrap();
 limits.handshake_timeout = std::time::Duration::from_secs(5);
-let adapter = mcp_rs::transport::grpc::GrpcService::with_config(server, stop, limits)?;
+let adapter = mote_rs::transport::grpc::GrpcService::with_config(server, stop, limits)?;
 let service = adapter.service(); // Add this to your Tonic server.
 ```
 
@@ -349,7 +399,7 @@ Maintainers can regenerate them with `python3 tests/generate_grpc_bindings.py`.
 Install a shared hub to enable protocol engine 2026-07-28 resource, task, and registry-list streams:
 
 ```rust
-use mcp_rs::{Server, SubscriptionHub};
+use mote_rs::{Server, SubscriptionHub};
 let updates = SubscriptionHub::default();
 let mut server = Server::new("research", "1").with_subscription_hub(updates.clone());
 server.resource("topic://ai").handler(|_, _| async { Ok("Current AI digest".into()) })?;
@@ -434,7 +484,7 @@ HTTP stream. This is a separate client API; native `Client::listen` keeps the pr
 contract above.
 
 ```rust,ignore
-use mcp_rs::{client::go_subscriptions::{Config, Subscription}, model::SubscriptionFilter};
+use mote_rs::{client::go_subscriptions::{Config, Subscription}, model::SubscriptionFilter};
 let config = Config::new("http://127.0.0.1:8080/mcp".parse()?);
 let filter = SubscriptionFilter::builder().resource_subscription("users://Felix").build();
 let mut stream = Subscription::open(reqwest::Client::new(), config, filter).await?;
@@ -486,7 +536,7 @@ blocks direct access. Hidden entries return the same framework error as missing
 entries, before tool inputs or required prompt arguments are validated.
 
 ```rust
-use mcp_rs::{Server, VisibilityTarget};
+use mote_rs::{Server, VisibilityTarget};
 #[derive(Clone)]
 struct Principal { staff: bool }
 let server = Server::new("research", "1").with_visibility_policy(|context, target| {
@@ -539,7 +589,7 @@ identity verification, transport authorization, and revocation remain host-owned
 Configure native server metadata with typed builders:
 
 ```rust
-use mcp_rs::{BuildInfo, Server, model::{Icon, IconTheme}};
+use mote_rs::{BuildInfo, Server, model::{Icon, IconTheme}};
 let server = Server::new("research", "1.0.0")
     .with_build_info(BuildInfo::new("abc123", "2026-10-17T10:00:00Z"))
     .with_title("Research updates")
@@ -597,7 +647,7 @@ characters. Keep actual credentials out of public card values.
 With the `http` feature, merge the discovery routes into the MCP router:
 
 ```rust,no_run
-use mcp_rs::{Server, model::Implementation, server_card::{ServerCard, Remote}, transport};
+use mote_rs::{Server, model::Implementation, server_card::{ServerCard, Remote}, transport};
 use tokio_util::sync::CancellationToken;
 
 let identity = Implementation::new("org.example/research", "1");
@@ -627,12 +677,12 @@ Skills (experimental SEP-2640) use ordinary resources. Register immutable bundle
 with a required `SKILL.md` entry document and optional text or binary files:
 
 ```rust
-use mcp_rs::{Server, skills::SkillBundle};
+use mote_rs::{Server, skills::SkillBundle};
 let mut server = Server::new("research", "1");
 let skill = SkillBundle::new("research/review", "---\nname: review\ndescription: Review research papers\n---\nRead the paper and assess the evidence.\n")?
     .with_text_file("examples/check.py", "text/x-python", "print('review')\n")?;
 server.register_skill(skill)?;
-# Ok::<(), mcp_rs::skills::SkillError>(())
+# Ok::<(), mote_rs::skills::SkillError>(())
 ```
 
 Read `skill://index.json` to discover entrypoints, then
@@ -663,10 +713,10 @@ then pass it to `Server::register_skill`. To load every immediate child director
 containing `SKILL.md` as a separate skill:
 
 ```rust,no_run
-use mcp_rs::Server;
+use mote_rs::Server;
 let mut server = Server::new("research", "1");
 let count = server.register_skills_from_directory("./skills")?;
-# Ok::<(), mcp_rs::skills::SkillError>(())
+# Ok::<(), mote_rs::skills::SkillError>(())
 ```
 
 Loading is synchronous: use it at startup or run it in `spawn_blocking` from
@@ -682,7 +732,7 @@ loading. It does not provide a filesystem sandbox against concurrent changes.
 The existing bundle limits apply. Traversal additionally allows at most 1,024
 entries per bundle or collection root and 32 nested directory levels; a single
 collection allows 64 skills and 32 MiB of combined file contents. These limits
-are exported from `mcp_rs::skills`.
+are exported from `mote_rs::skills`.
 
 
 ### Packed skill archives
@@ -690,12 +740,12 @@ are exported from `mcp_rs::skills`.
 Serve an existing archive as one binary resource and an `archive` index entry:
 
 ```rust,no_run
-use mcp_rs::{Server, skills::SkillArchive};
+use mote_rs::{Server, skills::SkillArchive};
 let mut server = Server::new("research", "1");
 let archive = SkillArchive::from_file("research/review", "./review.tgz")?
     .with_description("Review research papers")?;
 server.register_skill_archive(archive)?;
-# Ok::<(), mcp_rs::skills::SkillError>(())
+# Ok::<(), mote_rs::skills::SkillError>(())
 ```
 
 `.zip`, `.tar.gz` and `.tgz` suffixes are case-insensitive; `.tgz` is advertised
@@ -718,13 +768,13 @@ share a namespace. Ordinary resource visibility, middleware and removal apply.
 Register a dynamic entrypoint and its catalog entry together:
 
 ```rust
-use mcp_rs::Server;
+use mote_rs::Server;
 let mut server = Server::new("research", "1");
 server.skill_template("skill://docs/{product}/SKILL.md", "Product documentation")?
     .handler(|_, _, parameters| async move {
         Ok(format!("# {} documentation\n", parameters["product"]))
     })?;
-# Ok::<(), mcp_rs::skills::SkillError>(())
+# Ok::<(), mote_rs::skills::SkillError>(())
 ```
 
 Templates appear in `resources/templates/list` and the skill index as
@@ -755,7 +805,7 @@ Standard `tools/list` supports `group`, AND-matched `tags`, and `detail` through
 our owned engine. Register discovery labels and optionally defer schemas:
 
 ```rust
-use mcp_rs::Server;
+use mote_rs::Server;
 use schemars::JsonSchema;
 use serde::Deserialize;
 #[derive(Deserialize, JsonSchema)]
@@ -764,13 +814,13 @@ let mut server = Server::new("research", "1");
 server.tool("search_papers").group("research").tags(["read", "papers"])
     .defer_schema()
     .handler(|_, input: Search| async move { Ok(input.query) })?;
-# Ok::<(), mcp_rs::RegistrationError>(())
+# Ok::<(), mote_rs::RegistrationError>(())
 ```
 
 A Rust client uses the ordinary list operation:
 
 ```rust,ignore
-use mcp_rs::model::{ListToolsRequestParams, ToolListDetail};
+use mote_rs::model::{ListToolsRequestParams, ToolListDetail};
 let page = client.peer().list_tools(Some(ListToolsRequestParams {
     group: "research".into(),
     tags: vec!["read".into()],
@@ -871,7 +921,7 @@ configure. This is a delivery helper matching the experimental Go API; it does
 not subscribe to server events or register an inbound route.
 
 ```rust
-use mcp_rs::transport::webhook::WebhookNotifier;
+use mote_rs::transport::webhook::WebhookNotifier;
 use serde_json::json;
 # async fn deliver() -> Result<(), Box<dyn std::error::Error>> {
 let notifier = WebhookNotifier::new("https://receiver.example/hook".parse()?)?;

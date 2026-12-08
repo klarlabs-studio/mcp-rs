@@ -1,7 +1,7 @@
 //! Rust-only WebSocket TLS/mTLS trust, policy and lifecycle checks.
 #![cfg(all(feature = "websocket-tls", feature = "client"))]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server,
     transport::websocket::{
         WebSocketError, WebSocketServerConfig, serve_websocket_tls,
@@ -120,7 +120,7 @@ impl Fixture {
             .unwrap()
             .unwrap();
     }
-    async fn client(&self, tls: Arc<rustls::ClientConfig>) -> Result<Client, mcp_rs::ClientError> {
+    async fn client(&self, tls: Arc<rustls::ClientConfig>) -> Result<Client, mote_rs::ClientError> {
         timeout(
             Duration::from_secs(3),
             Client::websocket_tls(self.url(), tls),
@@ -182,7 +182,7 @@ async fn tls_trust_hostname_origin_and_active_session_shutdown() {
     .await
     .unwrap()
     .unwrap_err();
-    assert!(matches!(error, mcp_rs::ClientError::WebSocket(error)
+    assert!(matches!(error, mote_rs::ClientError::WebSocket(error)
         if matches!(*error, WebSocketError::Socket(ref error) if matches!(**error, tungstenite::Error::Http(ref response) if response.status() == 403))));
     let mut request = f.url().into_client_request().unwrap();
     request
@@ -272,7 +272,7 @@ async fn tls_client_requires_wss_before_connecting() {
             .await
             .unwrap_err();
         assert!(
-            matches!(error, mcp_rs::ClientError::WebSocket(error) if matches!(*error, WebSocketError::TlsRequired))
+            matches!(error, mote_rs::ClientError::WebSocket(error) if matches!(*error, WebSocketError::TlsRequired))
         );
     }
 }
@@ -280,7 +280,7 @@ async fn tls_client_requires_wss_before_connecting() {
 #[tokio::test]
 async fn tls_keeps_inbound_message_limits_and_listener_health() {
     use futures_util::{SinkExt, StreamExt};
-    use mcp_rs::transport::websocket::tokio_tungstenite::{self, Connector};
+    use mote_rs::transport::websocket::tokio_tungstenite::{self, Connector};
     let f = Fixture::start(
         false,
         WebSocketServerConfig {

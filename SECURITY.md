@@ -31,4 +31,4 @@ Include the following information:
 - We will notify you when the vulnerability is fixed
 - We will publicly disclose the vulnerability after a fix is available
 
-Thank you for helping keep mcp-rs and its users safe!
+Thank you for helping keep mote-rs and its users safe!

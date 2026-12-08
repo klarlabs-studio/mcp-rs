@@ -1,7 +1,7 @@
 //! Bounded out-of-band delivery, framing, deadlines, and fan-out behavior.
 #![cfg(feature = "webhooks")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::transport::webhook::*;
+use mote_rs::transport::webhook::*;
 use reqwest::{Url, header::HeaderValue};
 use serde_json::{Value, json};
 use std::{

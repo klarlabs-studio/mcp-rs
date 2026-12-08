@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest a new feature for mcp-rs
+description: Suggest a new feature for mote-rs
 labels: ["enhancement"]
 body:
   - type: markdown

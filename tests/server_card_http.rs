@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use axum::http::StatusCode;
-use mcp_rs::{Server, model::Implementation, server_card::ServerCard};
+use mote_rs::{Server, model::Implementation, server_card::ServerCard};
 use serde_json::{Value, json};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
@@ -31,8 +31,8 @@ impl Fixture {
 async fn fixture(card: ServerCard) -> Fixture {
     let shutdown = CancellationToken::new();
     let server = Server::new("acme/weather", "2.3.0");
-    let mcp = mcp_rs::transport::http_router(server, shutdown.child_token());
-    let cards = mcp_rs::transport::server_card::router(
+    let mcp = mote_rs::transport::http_router(server, shutdown.child_token());
+    let cards = mote_rs::transport::server_card::router(
         &card,
         "https://public.example/mcp/server-card",
         "urn:example:acme-weather",

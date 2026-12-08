@@ -1,7 +1,7 @@
 //! The same modern extension workflow over every native transport family.
 #![cfg(all(feature = "client-http", feature = "websocket", feature = "grpc"))]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, LiveServer, Server, Session, SubscriptionHub,
     model::*,
     protocol::{
@@ -132,7 +132,7 @@ async fn connect(
                 .unwrap();
             config()
                 .serve(transport::websocket::WebSocketTransport::<
-                    mcp_rs::protocol::RoleClient,
+                    mote_rs::protocol::RoleClient,
                     _,
                 >::new(socket))
                 .await
@@ -318,7 +318,7 @@ async fn workflow(kind: Kind) {
         assert!(ending.next().await.unwrap().is_none());
         assert!(matches!(
             ending.end(),
-            Some(mcp_rs::protocol::service::SubscriptionEnd::Graceful(_))
+            Some(mote_rs::protocol::service::SubscriptionEnd::Graceful(_))
         ));
         client.close().await.unwrap();
         stop.cancel();

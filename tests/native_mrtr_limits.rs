@@ -1,7 +1,7 @@
 //! Automatic MRTR limits apply consistently to all three native operations.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used)]
-use mcp_rs::{
+use mote_rs::{
     model::*,
     protocol::{
         ClientHandler, RoleClient, RoleServer, ServerHandler, ServiceExt,
@@ -331,7 +331,7 @@ impl ClientHandler for ScopeAnswers {
 }
 
 async fn scoped_operation(
-    client: &mcp_rs::protocol::service::RunningService<RoleClient, ScopeAnswers>,
+    client: &mote_rs::protocol::service::RunningService<RoleClient, ScopeAnswers>,
     operation: usize,
 ) -> Result<(), ServiceError> {
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
@@ -358,7 +358,7 @@ async fn scope_client(
     behavior: ScopeBehavior,
     count: usize,
 ) -> (
-    mcp_rs::protocol::service::RunningService<RoleClient, ScopeAnswers>,
+    mote_rs::protocol::service::RunningService<RoleClient, ScopeAnswers>,
     tokio::sync::mpsc::UnboundedReceiver<tokio_util::sync::CancellationToken>,
     tokio::task::JoinHandle<()>,
 ) {

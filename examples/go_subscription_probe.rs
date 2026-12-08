@@ -1,5 +1,5 @@
 //! Exercise the explicit Go subscription client against the pinned reference.
-use mcp_rs::{
+use mote_rs::{
     client::go_subscriptions::{Config, Subscription},
     model::SubscriptionFilter,
 };
@@ -55,11 +55,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let client = reqwest::Client::new();
     let mut config = Config::new(endpoint.parse()?);
     if mode == "--tasks" {
-        config.capabilities = mcp_rs::model::ClientCapabilities::builder()
+        config.capabilities = mote_rs::model::ClientCapabilities::builder()
             .enable_tasks()
             .enable_elicitation_with(
-                mcp_rs::model::ElicitationCapability::new()
-                    .with_form(mcp_rs::model::FormElicitationCapability::new()),
+                mote_rs::model::ElicitationCapability::new()
+                    .with_form(mote_rs::model::FormElicitationCapability::new()),
             )
             .build();
         return tokio::time::timeout(
@@ -180,7 +180,7 @@ async fn task_probe(
     )
     .await
     {
-        Err(mcp_rs::client::go_subscriptions::Error::Protocol(error))
+        Err(mote_rs::client::go_subscriptions::Error::Protocol(error))
             if error.message.contains("Missing required client capability") => {}
         _ => return Err("missing tasks capability was not rejected".into()),
     }
@@ -217,7 +217,7 @@ async fn task_probe(
             .ok_or("missing input_required task event")?;
         if !matches!(
             event,
-            mcp_rs::model::ServerNotification::TaskStatusNotification(_)
+            mote_rs::model::ServerNotification::TaskStatusNotification(_)
         ) {
             return Err("input task event was not typed".into());
         }
@@ -293,7 +293,7 @@ async fn task_probe(
         let event = stream.next().await?.ok_or("missing completed task")?;
         if !matches!(
             event,
-            mcp_rs::model::ServerNotification::TaskStatusNotification(_)
+            mote_rs::model::ServerNotification::TaskStatusNotification(_)
         ) {
             return Err("task event was not typed".into());
         }

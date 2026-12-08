@@ -1,7 +1,7 @@
 //! Progressive tool discovery shared by host catalogs and standard `tools/list`.
 
 use crate::{Context, LiveServer, Server, VisibilityTarget, model::*, server::paginate};
-use mcp_protocol::ErrorData;
+use mote_rs_protocol::ErrorData;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

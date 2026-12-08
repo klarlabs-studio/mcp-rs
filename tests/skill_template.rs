@@ -1,7 +1,7 @@
 //! Skill templates share resource routing, admission, and ownership.
 #![allow(clippy::unwrap_used)]
 
-use mcp_rs::{
+use mote_rs::{
     Server,
     skills::{SkillBundle, SkillError},
 };
@@ -117,7 +117,7 @@ fn conflict_registration_rolls_back_and_removal_is_owned_and_copy_on_write() {
 #[cfg(feature = "client")]
 mod wire {
     use super::*;
-    use mcp_rs::{
+    use mote_rs::{
         Client, Middleware, VisibilityTarget,
         model::{ErrorData, RequestMetaObject, ResourceContents},
         protocol::ServiceExt as _,

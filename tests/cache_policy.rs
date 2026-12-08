@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used)]
 
 use futures_util::FutureExt;
-use mcp_rs::{
+use mote_rs::{
     Client, Response, Server,
     model::*,
     protocol::{ServerHandler, ServiceExt},
@@ -127,7 +127,7 @@ async fn builder_policy_is_copy_on_write_and_live_replacement_is_visible() {
     // Observe server changes immediately rather than a still-fresh client snapshot.
     client
         .peer()
-        .set_response_cache_config(mcp_rs::protocol::service::ClientCacheConfig::disabled())
+        .set_response_cache_config(mote_rs::protocol::service::ClientCacheConfig::disabled())
         .await;
     let before = client
         .peer()
@@ -154,7 +154,7 @@ async fn builder_policy_is_copy_on_write_and_live_replacement_is_visible() {
 
 #[tokio::test]
 async fn middleware_resource_hints_are_preserved_and_errors_and_other_results_stay_uncached() {
-    let middleware: mcp_rs::Middleware = Arc::new(|ctx, args, next| {
+    let middleware: mote_rs::Middleware = Arc::new(|ctx, args, next| {
         let uri = args["uri"].as_str().unwrap_or_default().to_owned();
         async move {
             match next(ctx, args).await? {
@@ -211,7 +211,7 @@ async fn middleware_resource_hints_are_preserved_and_errors_and_other_results_st
 
 #[tokio::test]
 async fn sdk_client_reuses_private_results_and_partition_changes_refetch() {
-    use mcp_rs::protocol::service::ClientCacheConfig;
+    use mote_rs::protocol::service::ClientCacheConfig;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     let calls = Arc::new(AtomicUsize::new(0));

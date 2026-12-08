@@ -1,7 +1,7 @@
 //! Native task snapshots, ordered updates, admission, and bounded delivery.
 #![cfg(feature = "client")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use mcp_rs::{
+use mote_rs::{
     Client, Server, SubscriptionConfig, SubscriptionHub,
     model::*,
     protocol::{
@@ -225,7 +225,7 @@ async fn native_streams_route_complete_failed_cancelled_and_input_payloads() {
         for fail in [false, true] {
             let task = tasks.spawn(TaskOptions::default(), move |ctx| Box::pin(async move {
                 ctx.cancelled().await;
-                if fail { Err(TaskExit::Error(mcp_rs::protocol::ErrorData::internal_error("failed deliberately", None))) }
+                if fail { Err(TaskExit::Error(mote_rs::protocol::ErrorData::internal_error("failed deliberately", None))) }
                 else { Err(TaskExit::Cancelled) }
             }));
             let mut stream = client.listen(SubscriptionFilter::builder().task_id(&task.task_id).build()).await.unwrap();
@@ -307,7 +307,7 @@ async fn task_limits_middleware_and_unknown_ids_release_all_allocations() {
         empty(&hub).await;
         client.close().await.unwrap();
         runner.await.unwrap();
-        let denied = server.with_middleware(mcp_rs::middleware::authorize(|_| false));
+        let denied = server.with_middleware(mote_rs::middleware::authorize(|_| false));
         let (client, runner) = connect(denied).await;
         let mut stream = client
             .listen(SubscriptionFilter::builder().task_id(&task.task_id).build())
@@ -409,7 +409,7 @@ impl ServerHandler for OutsideFilter {
     async fn listen(
         &self,
         context: SubscriptionContext,
-    ) -> Result<(), mcp_rs::protocol::ErrorData> {
+    ) -> Result<(), mote_rs::protocol::ErrorData> {
         let task = DetailedTask::new(
             Task::new("unrequested", TaskStatus::Working, "now", "now"),
             TaskPayload::Working,
@@ -515,7 +515,7 @@ async fn large_snapshot_sets_fit_the_typed_client_and_clients_are_isolated() {
 #[tokio::test]
 async fn http_task_snapshots_and_completion_use_scoped_streams() {
     bounded(async {
-        use mcp_rs::protocol::transport::{
+        use mote_rs::protocol::transport::{
             StreamableHttpClientTransport,
             streamable_http_client::StreamableHttpClientTransportConfig,
         };
@@ -530,7 +530,7 @@ async fn http_task_snapshots_and_completion_use_scoped_streams() {
         let stop = CancellationToken::new();
         let token = stop.clone();
         let runner = tokio::spawn(async move {
-            mcp_rs::transport::serve_http(server, listener, token)
+            mote_rs::transport::serve_http(server, listener, token)
                 .await
                 .unwrap();
         });

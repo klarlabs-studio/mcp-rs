@@ -1,8 +1,8 @@
 //! Typed MCP client and reusable tool handles on the owned protocol engine.
 
 use crate::model::{CallToolRequestParams, CallToolResult, ClientConfig};
-pub use mcp_protocol::service::MrtrLimits;
-use mcp_protocol::{
+pub use mote_rs_protocol::service::MrtrLimits;
+use mote_rs_protocol::{
     ClientHandler, ClientLifecycleMode, ClientServiceExt, RoleClient,
     service::{ClientInitializeError, RunningService, ServiceError},
     transport::IntoTransport,
@@ -209,7 +209,7 @@ impl Client {
     pub async fn stdio(command: tokio::process::Command) -> Result<Self, ClientError> {
         Self::stdio_with_max_message_size(
             command,
-            mcp_protocol::transport::async_rw::DEFAULT_MAX_MESSAGE_SIZE,
+            mote_rs_protocol::transport::async_rw::DEFAULT_MAX_MESSAGE_SIZE,
         )
         .await
     }
@@ -224,7 +224,7 @@ impl Client {
         command: tokio::process::Command,
         max_message_size: usize,
     ) -> Result<Self, ClientError> {
-        let (transport, _) = mcp_protocol::transport::TokioChildProcess::builder(command)
+        let (transport, _) = mote_rs_protocol::transport::TokioChildProcess::builder(command)
             .max_message_size(max_message_size)
             .spawn()?;
         Self::connect(transport).await
@@ -237,13 +237,13 @@ impl Client {
     #[cfg(feature = "client-http")]
     pub async fn http<C>(
         client: C,
-        config: mcp_protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
+        config: mote_rs_protocol::transport::streamable_http_client::StreamableHttpClientTransportConfig,
     ) -> Result<Self, ClientError>
     where
-        C: mcp_protocol::transport::streamable_http_client::StreamableHttpClient,
+        C: mote_rs_protocol::transport::streamable_http_client::StreamableHttpClient,
     {
         Self::connect(
-            mcp_protocol::transport::StreamableHttpClientTransport::with_client(client, config),
+            mote_rs_protocol::transport::StreamableHttpClientTransport::with_client(client, config),
         )
         .await
     }
@@ -299,7 +299,7 @@ impl<H: ClientHandler> Client<H> {
     ///
     /// Use this client's prompt/resource helpers to drive automatic MRTR callbacks;
     /// the peer's convenience methods only accept completed single-round responses.
-    pub fn peer(&self) -> &mcp_protocol::Peer<RoleClient> {
+    pub fn peer(&self) -> &mote_rs_protocol::Peer<RoleClient> {
         self.service.peer()
     }
     /// Open a modern, scoped subscription with a ten-second establishment deadline.
@@ -314,7 +314,7 @@ impl<H: ClientHandler> Client<H> {
     pub async fn listen(
         &self,
         filter: crate::model::SubscriptionFilter,
-    ) -> Result<mcp_protocol::service::Subscription, ClientError> {
+    ) -> Result<mote_rs_protocol::service::Subscription, ClientError> {
         self.listen_with_timeout(filter, Duration::from_secs(10))
             .await
     }
@@ -332,7 +332,7 @@ impl<H: ClientHandler> Client<H> {
         &self,
         filter: crate::model::SubscriptionFilter,
         timeout: Duration,
-    ) -> Result<mcp_protocol::service::Subscription, ClientError> {
+    ) -> Result<mote_rs_protocol::service::Subscription, ClientError> {
         // Allow initial resource/task snapshots and category hints plus the ordinary buffer.
         let capacity = filter
             .resource_subscriptions
@@ -568,7 +568,9 @@ impl<H: ClientHandler> Client<H> {
     /// # Errors
     /// Returns an SDK background task failure.
     pub async fn close(mut self) -> Result<(), ClientError> {
-        if let mcp_protocol::service::QuitReason::JoinError(error) = self.service.close().await? {
+        if let mote_rs_protocol::service::QuitReason::JoinError(error) =
+            self.service.close().await?
+        {
             return Err(error.into());
         }
         Ok(())

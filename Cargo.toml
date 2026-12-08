@@ -1,25 +1,25 @@
 [package]
-name = "klarlabs-mcp"
-version = "0.2.0"
+name = "mote-rs"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.89"
 publish = ["crates-io"]
-repository = "https://github.com/klarlabs-studio/mcp-rs"
-homepage = "https://klarlabs-studio.github.io/mcp-rs/"
+repository = "https://github.com/klarlabs-studio/mote-rs"
+homepage = "https://klarlabs-studio.github.io/mote-rs/"
 license = "MIT"
-description = "Typed MCP application framework ported from klarlabs-studio/mcp-go"
+description = "Mote: Model Context Protocol for Rust"
 readme = "README.md"
-keywords = ["mcp", "model-context", "json-rpc", "ai", "async"]
+keywords = ["mote", "mcp", "model-context", "json-rpc", "ai"]
 categories = ["api-bindings", "asynchronous"]
 include = ["/Cargo.toml", "/Cargo.lock", "/LICENSE", "/README.md", "/UPSTREAM.md", "/src/**", "/examples/**", "/tests/**", "/proto/**"]
 
 [lib]
-name = "mcp_rs"
+name = "mote_rs"
 
 [features]
 default = ["stdio", "http", "client"]
-client = ["mcp-protocol/client"]
-elicitation = ["mcp-protocol/elicitation"]
+client = ["mote-rs-protocol/client"]
+elicitation = ["mote-rs-protocol/elicitation"]
 webhooks = ["dep:reqwest", "reqwest/rustls"]
 websocket-tls = ["websocket", "dep:tokio-rustls"]
 websocket = ["dep:tokio-tungstenite", "tokio/net", "futures-util/sink"]
@@ -27,13 +27,13 @@ grpc-tls = ["grpc", "tonic/tls-aws-lc"]
 grpc = ["dep:tonic", "dep:tonic-prost", "dep:prost", "dep:tokio-stream", "tokio/net", "tokio-util/rt"]
 client-go-mrtr = ["client", "dep:reqwest"]
 client-go-subscriptions = ["client", "dep:reqwest", "dep:bytes"]
-client-stdio = ["client", "mcp-protocol/transport-child-process"]
-client-http = ["client", "mcp-protocol/transport-streamable-http-client-reqwest", "mcp-protocol/reqwest"]
-stdio = ["mcp-protocol/transport-io"]
-http = ["dep:sha2", "dep:axum", "mcp-protocol/transport-streamable-http-server", "tokio/net"]
+client-stdio = ["client", "mote-rs-protocol/transport-child-process"]
+client-http = ["client", "mote-rs-protocol/transport-streamable-http-client-reqwest", "mote-rs-protocol/reqwest"]
+stdio = ["mote-rs-protocol/transport-io"]
+http = ["dep:sha2", "dep:axum", "mote-rs-protocol/transport-streamable-http-server", "tokio/net"]
 
 [dependencies]
-mcp-protocol = { package = "klarlabs-mcp-protocol", version = "0.2.0", path = "crates/mcp-protocol", default-features = false, features = ["server", "schemars"] }
+mote-rs-protocol = { version = "0.3.0", path = "crates/mote-rs-protocol", default-features = false, features = ["server", "schemars"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -61,7 +61,7 @@ reqwest = { version = "0.13", optional = true, default-features = false, feature
 
 [dev-dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
-mcp-protocol = { package = "klarlabs-mcp-protocol", version = "0.2.0", path = "crates/mcp-protocol", default-features = false, features = ["client", "transport-async-rw"] }
+mote-rs-protocol = { version = "0.3.0", path = "crates/mote-rs-protocol", default-features = false, features = ["client", "transport-async-rw"] }
 tokio = { version = "1", features = ["rt-multi-thread", "signal", "io-util", "test-util"] }
 
 [[example]]
@@ -105,7 +105,7 @@ name = "go_mrtr_probe"
 required-features = ["client-go-mrtr"]
 
 [workspace]
-members = ["crates/mcp-protocol"]
+members = ["crates/mote-rs-protocol", "crates/compat/klarlabs-mcp", "crates/compat/klarlabs-mcp-protocol"]
 default-members = ["."]
 resolver = "3"
 

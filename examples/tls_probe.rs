@@ -1,7 +1,7 @@
 //! Cross-language TLS fixture. Checked-in identities are for loopback tests only.
 #[path = "support/tls.rs"]
 mod tls;
-use mcp_rs::{Client, Server, transport};
+use mote_rs::{Client, Server, transport};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::json;
@@ -37,7 +37,7 @@ async fn check(client: Client) -> Result<(), Error> {
     }
     let resource = client
         .peer()
-        .read_resource(mcp_rs::model::ReadResourceRequestParams::new(
+        .read_resource(mote_rs::model::ReadResourceRequestParams::new(
             "users://Felix",
         ))
         .await?;

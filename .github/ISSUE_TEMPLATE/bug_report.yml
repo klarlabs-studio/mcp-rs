@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in mcp-rs
+description: Report a bug in mote-rs
 labels: ["bug", "triage"]
 body:
   - type: markdown
@@ -55,10 +55,10 @@ body:
       required: true
 
   - type: input
-    id: mcp-rs-version
+    id: mote-rs-version
     attributes:
-      label: mcp-rs Version
-      description: Version of mcp-rs you're using
+      label: mote-rs Version
+      description: Version of mote-rs you're using
       placeholder: v0.1.0
     validations:
       required: true

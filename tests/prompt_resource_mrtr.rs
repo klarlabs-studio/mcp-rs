@@ -1,7 +1,7 @@
 //! Modern prompt/resource multi-round requests through builders and middleware.
 #![allow(clippy::unwrap_used)]
 use futures_util::FutureExt;
-use mcp_rs::{
+use mote_rs::{
     Response, Server, Session,
     model::*,
     protocol::{
@@ -389,7 +389,7 @@ async fn malformed_retry_parameters_are_invalid_params_on_static_and_live_server
 #[cfg(feature = "client")]
 mod typed_client {
     use super::*;
-    use mcp_rs::{Client, ClientError, MrtrLimits};
+    use mote_rs::{Client, ClientError, MrtrLimits};
     use protocol::service::ServiceError;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -577,7 +577,7 @@ mod typed_client {
                         return Ok(input().into());
                     }
                     let text = if uri == "skill://index.json" {
-                        json!({"$schema": mcp_rs::skills::SKILL_INDEX_SCHEMA, "skills": []})
+                        json!({"$schema": mote_rs::skills::SKILL_INDEX_SCHEMA, "skills": []})
                             .to_string()
                     } else {
                         "# Demo\n\nSkill content after consent.".into()

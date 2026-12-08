@@ -41,7 +41,7 @@ This is a substantial core parity milestone, **not a feature-complete port** of
 all upstream extensions and transports. Known deliberate differences and the
 limits of the differential suite are in [compatibility.md](compatibility.md).
 
-The framework now owns its protocol engine in `crates/mcp-protocol`, an attributed
+The framework now owns its protocol engine in `crates/mote-rs-protocol`, an attributed
 source fork of rmcp 3.5.1 with no dependency on that package. Default client
 connections use discovery; the engine rejects retired initialization even for
 custom handlers. See [UPSTREAM.md](../UPSTREAM.md) for source and license details.

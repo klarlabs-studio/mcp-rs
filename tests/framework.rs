@@ -1,9 +1,9 @@
 //! Protocol integration tests for the typed framework.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 use futures_util::FutureExt;
-use mcp_rs::protocol::ClientServiceExt as _;
-use mcp_rs::protocol::{RoleClient, ServiceExt, service::RunningService};
-use mcp_rs::{Middleware, Server, ToolError, middleware, model::*};
+use mote_rs::protocol::ClientServiceExt as _;
+use mote_rs::protocol::{RoleClient, ServiceExt, service::RunningService};
+use mote_rs::{Middleware, Server, ToolError, middleware, model::*};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -30,7 +30,7 @@ async fn connect(server: Server) -> (RunningService<RoleClient, ()>, tokio::task
     let client = ()
         .serve_with_lifecycle(
             client_io,
-            mcp_rs::protocol::ClientLifecycleMode::Discover {
+            mote_rs::protocol::ClientLifecycleMode::Discover {
                 preferred_versions: vec![ProtocolVersion::V_2026_07_28],
             },
         )
@@ -385,7 +385,7 @@ async fn cancelled_context_drops_an_uncooperative_async_handler() {
 
 #[test]
 fn registration_errors_are_typed_and_validate_prompt_arguments() {
-    use mcp_rs::RegistrationError;
+    use mote_rs::RegistrationError;
     let mut server = app();
     let duplicate = server
         .tool("hello")
@@ -441,7 +441,7 @@ async fn typed_middleware_can_update_tool_content() {
     let middleware: Middleware = Arc::new(|ctx, args, next| {
         async move {
             let mut response = next(ctx, args).await?;
-            if let mcp_rs::Response::Tool(result) = &mut response {
+            if let mote_rs::Response::Tool(result) = &mut response {
                 result
                     .content
                     .push(ContentBlock::text("inspected by middleware"));
@@ -469,7 +469,7 @@ async fn pre_cancelled_stdio_shutdown_returns_without_waiting_for_initialize() {
     shutdown.cancel();
     tokio::time::timeout(
         Duration::from_secs(1),
-        mcp_rs::transport::serve_stdio(app(), shutdown),
+        mote_rs::transport::serve_stdio(app(), shutdown),
     )
     .await
     .unwrap()
