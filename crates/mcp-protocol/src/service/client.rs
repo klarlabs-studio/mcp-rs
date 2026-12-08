@@ -1193,7 +1193,7 @@ impl Peer<RoleClient> {
             Ok(result) => result,
             Err(error) => {
                 if let Some(ServerResult::DiscoverResult(result)) =
-                    self.stale_cached_response(&cache_key).await
+                    self.stale_cached_response(&cache_key, &error).await
                 {
                     return Ok(result);
                 }
@@ -1364,7 +1364,7 @@ impl Peer<RoleClient> {
             Err(error) => {
                 if let Some(key) = cache_key.as_deref()
                     && let Some(ServerResult::ReadResourceResult(result)) =
-                        self.stale_cached_response(key).await
+                        self.stale_cached_response(key, &error).await
                 {
                     return Ok(ReadResourceResponse::Complete(result));
                 }
@@ -1440,7 +1440,7 @@ impl Peer<RoleClient> {
                     return Err(error);
                 }
                 if let Some(ServerResult::ListPromptsResult(result)) =
-                    self.stale_cached_response(&cache_key).await
+                    self.stale_cached_response(&cache_key, &error).await
                 {
                     return Ok(result);
                 }
@@ -1491,7 +1491,7 @@ impl Peer<RoleClient> {
                     return Err(error);
                 }
                 if let Some(ServerResult::ListResourcesResult(result)) =
-                    self.stale_cached_response(&cache_key).await
+                    self.stale_cached_response(&cache_key, &error).await
                 {
                     return Ok(result);
                 }
@@ -1544,7 +1544,7 @@ impl Peer<RoleClient> {
                     return Err(error);
                 }
                 if let Some(ServerResult::ListResourceTemplatesResult(result)) =
-                    self.stale_cached_response(&cache_key).await
+                    self.stale_cached_response(&cache_key, &error).await
                 {
                     return Ok(result);
                 }
@@ -1606,7 +1606,7 @@ impl Peer<RoleClient> {
                     return Err(error);
                 }
                 if let Some(ServerResult::ListToolsResult(result)) =
-                    self.stale_cached_response(&cache_key).await
+                    self.stale_cached_response(&cache_key, &error).await
                 {
                     return Ok(result);
                 }

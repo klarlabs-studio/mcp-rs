@@ -234,6 +234,26 @@ async fn malformed_wire_parameters_are_invalid_params_not_custom_requests() {
 }
 
 #[tokio::test]
+async fn malformed_tools_call_parameters_are_invalid_params_not_unknown_method() {
+    let (client, task) = connect(app()).await;
+    for params in [None, Some(json!({})), Some(json!({"name":7}))] {
+        let error = client
+            .peer()
+            .send_request(ClientRequest::CustomRequest(CustomRequest::new(
+                "tools/call",
+                params.clone(),
+            )))
+            .await
+            .unwrap_err();
+        let ServiceError::McpError(error) = error else {
+            panic!("unexpected error for {params:?}: {error:?}")
+        };
+        assert_eq!(error.code, ErrorCode::INVALID_PARAMS, "params {params:?}");
+    }
+    close(client, task).await;
+}
+
+#[tokio::test]
 async fn cache_keys_isolate_filters_detail_and_pages_and_identical_queries_hit() {
     let evaluations = Arc::new(AtomicUsize::new(0));
     let count = evaluations.clone();

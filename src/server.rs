@@ -737,9 +737,12 @@ impl ServerHandler for Server {
     ) -> Result<CustomResult, ErrorData> {
         // The SDK falls back to CustomRequest when typed parameter decoding
         // fails. Keep malformed built-in requests distinct from unknown methods.
-        if matches!(request.method.as_str(), "prompts/get" | "resources/read") {
+        if matches!(
+            request.method.as_str(),
+            "tools/call" | "prompts/get" | "resources/read"
+        ) {
             return Err(ErrorData::invalid_params(
-                "Invalid prompt or resource request parameters",
+                "Invalid tool, prompt or resource request parameters",
                 None,
             ));
         }

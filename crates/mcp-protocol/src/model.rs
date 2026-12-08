@@ -1327,6 +1327,7 @@ pub struct DiscoverResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
     /// How long clients may consider this response fresh, in milliseconds.
+    #[serde(deserialize_with = "deserialize_required_ttl_ms")]
     pub ttl_ms: u64,
     /// Whether the cached result may be shared across authorization contexts.
     pub cache_scope: CacheScope,
@@ -1705,12 +1706,42 @@ pub enum CacheScope {
 /// Per SEP-2549, `ttlMs` MUST be `>= 0`; if a server returns a negative value,
 /// clients SHOULD treat it as `0` (immediately stale). This tolerates that case
 /// rather than erroring, while still accepting an absent field as `None`.
+///
+/// The schema types `ttlMs` as a JSON `number`, so integral floats (`60000.0`),
+/// exponent forms (`6e4`) and values above `i64::MAX` are accepted as well.
+/// Because `ServerResult` is `#[serde(untagged)]`, rejecting them would
+/// silently turn an otherwise valid result into `CustomResult`. See
+/// [`ttl_ms_from_number`] for the normalization rules.
 fn deserialize_ttl_ms<'de, D>(deserializer: D) -> Result<Option<u64>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    let value = Option::<i64>::deserialize(deserializer)?;
-    Ok(value.map(|ttl_ms| ttl_ms.max(0) as u64))
+    let value = Option::<serde_json::Number>::deserialize(deserializer)?;
+    Ok(value.as_ref().map(ttl_ms_from_number))
+}
+
+/// Normalize a required `ttlMs` value; see [`deserialize_ttl_ms`].
+fn deserialize_required_ttl_ms<'de, D>(deserializer: D) -> Result<u64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    serde_json::Number::deserialize(deserializer).map(|number| ttl_ms_from_number(&number))
+}
+
+/// Convert any JSON number to a freshness lifetime without ever extending it:
+/// negative values become `0`, fractional milliseconds round down, and values
+/// beyond `u64::MAX` saturate (the client cache caps lifetimes separately).
+fn ttl_ms_from_number(number: &serde_json::Number) -> u64 {
+    if let Some(ttl_ms) = number.as_u64() {
+        return ttl_ms;
+    }
+    if number.as_i64().is_some() {
+        // Only negative integers fail `as_u64` but pass `as_i64`.
+        return 0;
+    }
+    // `as` saturates for out-of-range floats and maps NaN to 0; JSON cannot
+    // encode NaN or infinities, so this only floors and clamps finite values.
+    number.as_f64().map_or(0, |ttl_ms| ttl_ms.max(0.0) as u64)
 }
 
 /// Normalize a `cacheScope` value during deserialization.
