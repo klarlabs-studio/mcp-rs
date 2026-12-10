@@ -21,6 +21,7 @@ mod extension;
 mod meta;
 mod mrtr;
 mod prompt;
+mod request_id_codec;
 mod resource;
 mod serde_impl;
 mod task;
