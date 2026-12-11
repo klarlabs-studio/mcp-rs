@@ -3,17 +3,16 @@
 // Independently designed by mote-rs for issue #6. Not derived from rmcp: written
 // from the MCP 2026-07-28 base-protocol text and JSON-RPC 2.0 section 4. See
 // docs/independent/0001-request-id-codec.md for provenance and the equivalence
-// criteria that must hold before this codec replaces the inherited
-// `Serialize`/`Deserialize` impls of `NumberOrString` in `model.rs`.
+// criteria. Since slice 1 step 2 the `Serialize`/`Deserialize` impls of
+// `NumberOrString` in `model.rs` delegate here.
 //
 // Wire contract:
 // - encode: `Number(n)` as a JSON integer, `String(s)` as a JSON string;
 // - decode: a JSON integer in the signed 64-bit range, or any JSON string;
 //   a string of digits stays a string (the ids "42" and 42 are distinct);
 // - reject: null, any number with a fractional or exponent form, integers
-//   outside the signed 64-bit range, booleans, arrays and objects.
-//
-// NumberOrString delegates its wire representation to this module.
+//   outside the signed 64-bit range, booleans, arrays and objects, with the
+//   serde "invalid type"/"invalid value" error naming `EXPECTING`.
 
 use std::fmt;
 
@@ -42,13 +41,16 @@ pub(crate) fn deserialize<'de, D: Deserializer<'de>>(
     deserializer.deserialize_any(RequestIdVisitor)
 }
 
+/// What a request id must be, as named in every decode error.
+pub(crate) const EXPECTING: &str = "a JSON-RPC request id: a string or a signed 64-bit integer";
+
 struct RequestIdVisitor;
 
 impl<'de> Visitor<'de> for RequestIdVisitor {
     type Value = NumberOrString;
 
     fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("a JSON-RPC request id: a string or a signed 64-bit integer")
+        formatter.write_str(EXPECTING)
     }
 
     fn visit_i64<E: de::Error>(self, value: i64) -> Result<Self::Value, E> {
@@ -76,89 +78,131 @@ mod tests {
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
 
-    use super::NumberOrString;
+    use super::{EXPECTING, NumberOrString};
+    use crate::model::inherited_request_id::Inherited;
 
     const FIXTURES: &str = include_str!("../../tests/fixtures/request_id.json");
 
-    /// Routes a value through this codec via `#[serde(with)]`, the way the
-    /// inherited type will use it after the swap.
+    /// Routes a value through this codec explicitly via `#[serde(with)]`.
     #[derive(Serialize, Deserialize)]
     #[serde(transparent)]
     struct Independent(#[serde(with = "super")] NumberOrString);
 
-    fn fixtures(section: &str) -> Vec<(String, Value, Option<String>)> {
+    struct Case {
+        name: String,
+        id: Value,
+        kind: Option<String>,
+        error: Option<String>,
+    }
+
+    fn fixtures(section: &str) -> Vec<Case> {
         let all: Value = serde_json::from_str(FIXTURES).unwrap();
         all[section]
             .as_array()
             .unwrap()
             .iter()
-            .map(|case| {
-                (
-                    case["name"].as_str().unwrap().to_owned(),
-                    case["id"].clone(),
-                    case["kind"].as_str().map(str::to_owned),
-                )
+            .map(|case| Case {
+                name: case["name"].as_str().unwrap().to_owned(),
+                id: case["id"].clone(),
+                kind: case["kind"].as_str().map(str::to_owned),
+                error: case["error"].as_str().map(str::to_owned),
             })
             .collect()
     }
 
-    fn fixture_text(id: &Value) -> String {
+    fn all_fixtures() -> Vec<Case> {
+        fixtures("valid")
+            .into_iter()
+            .chain(fixtures("rejected"))
+            .collect()
+    }
+
+    fn text(id: &Value) -> String {
         serde_json::to_string(id).unwrap()
     }
 
     #[test]
     fn valid_ids_decode_and_roundtrip_byte_identically() {
-        for (name, id, kind) in fixtures("valid") {
-            let text = fixture_text(&id);
+        for case in fixtures("valid") {
+            let text = text(&case.id);
             let decoded: Independent = serde_json::from_str(&text).unwrap();
-            let expected_kind = match &decoded.0 {
+            let kind = match &decoded.0 {
                 NumberOrString::Number(_) => "number",
                 NumberOrString::String(_) => "string",
             };
-            assert_eq!(kind.as_deref(), Some(expected_kind), "{name}: variant");
-            assert_eq!(
-                serde_json::to_string(&decoded).unwrap(),
-                text,
-                "{name}: re-encode"
-            );
+            assert_eq!(case.kind.as_deref(), Some(kind), "{}: variant", case.name);
+            let reencoded = serde_json::to_string(&decoded).unwrap();
+            assert_eq!(reencoded, text, "{}: re-encode", case.name);
         }
     }
 
+    /// Every rejected fixture yields exactly its pinned error.
     #[test]
-    fn non_conforming_ids_are_rejected() {
-        for (name, id, _) in fixtures("rejected") {
-            let text = fixture_text(&id);
+    fn non_conforming_ids_report_the_pinned_error() {
+        for case in fixtures("rejected") {
+            let expected = case.error.as_deref().unwrap();
             assert!(
-                serde_json::from_str::<Independent>(&text).is_err(),
-                "{name}: {text} must be rejected"
+                expected.ends_with(&format!(", expected {EXPECTING}")),
+                "{}",
+                case.name
+            );
+            let error = serde_json::from_value::<Independent>(case.id).err();
+            assert_eq!(
+                error.map(|error| error.to_string()).as_deref(),
+                Some(expected),
+                "{}",
+                case.name
             );
         }
     }
 
-    /// After integration, this verifies the public type delegates to the
-    /// independently implemented codec. Pre-swap equivalence evidence is
-    /// recorded at c7a6dbe; this is not an independent comparison anymore.
+    /// The public impls now delegate to this codec: same values, same errors.
     #[test]
-    fn public_type_matches_codec() {
-        for (name, id, _) in fixtures("valid").into_iter().chain(fixtures("rejected")) {
-            let text = fixture_text(&id);
-            let public = serde_json::from_str::<NumberOrString>(&text).ok();
-            let independent = serde_json::from_str::<Independent>(&text)
-                .ok()
-                .map(|id| id.0);
-            assert_eq!(independent, public, "{name}: decode outcome");
-            if let Some(value) = public {
+    fn public_impls_delegate_to_the_codec() {
+        for case in all_fixtures() {
+            let public = serde_json::from_value::<NumberOrString>(case.id.clone())
+                .map_err(|error| error.to_string());
+            let codec = serde_json::from_value::<Independent>(case.id)
+                .map(|id| id.0)
+                .map_err(|error| error.to_string());
+            assert_eq!(public, codec, "{}", case.name);
+            if let Ok(id) = public {
                 assert_eq!(
-                    serde_json::to_string(&Independent(value.clone())).unwrap(),
-                    serde_json::to_string(&value).unwrap(),
-                    "{name}: encoded bytes"
+                    serde_json::to_string(&id).unwrap(),
+                    serde_json::to_string(&Independent(id.clone())).unwrap(),
+                    "{}: encoded bytes",
+                    case.name
                 );
             }
         }
     }
 
-    /// The codec also has to work when serde buffers input, as it does for
-    /// untagged and internally tagged enums around JSON-RPC messages.
+    /// Equivalence criteria E1 to E3 (docs/independent/0001-request-id-codec.md):
+    /// the codec agrees with the inherited rmcp-derived oracle on every
+    /// fixture, for decode outcome, decoded value and encoded bytes. Error
+    /// text is excluded from E1 to E3; the codec's own errors are pinned above.
+    #[test]
+    fn independent_codec_matches_inherited_oracle() {
+        for case in all_fixtures() {
+            let text = text(&case.id);
+            let inherited = serde_json::from_str::<Inherited>(&text).ok().map(|id| id.0);
+            let independent = serde_json::from_str::<Independent>(&text)
+                .ok()
+                .map(|id| id.0);
+            assert_eq!(independent, inherited, "{}: decode outcome", case.name);
+            if let Some(value) = inherited {
+                assert_eq!(
+                    serde_json::to_string(&Independent(value.clone())).unwrap(),
+                    serde_json::to_string(&Inherited(value)).unwrap(),
+                    "{}: encoded bytes",
+                    case.name
+                );
+            }
+        }
+    }
+
+    /// E4: the codec works when serde buffers input, as it does for untagged
+    /// and flattened JSON-RPC message types, and keeps its pinned errors there.
     #[test]
     fn decodes_through_buffered_content() {
         #[derive(Deserialize)]
@@ -169,11 +213,30 @@ mod tests {
                 id: NumberOrString,
             },
         }
-        for (name, id, _) in fixtures("valid") {
-            let message = serde_json::json!({ "id": id });
-            let Wrapper::Id { id: decoded } = serde_json::from_value(message).unwrap();
-            let public: NumberOrString = serde_json::from_value(id).unwrap();
-            assert_eq!(decoded, public, "{name}");
+        #[derive(Deserialize)]
+        struct Flattened {
+            #[serde(with = "super")]
+            id: NumberOrString,
+            #[serde(flatten)]
+            _rest: serde_json::Map<String, Value>,
+        }
+        for case in fixtures("valid") {
+            let message = serde_json::json!({ "id": case.id, "method": "ping" });
+            let Wrapper::Id { id: untagged } = serde_json::from_value(message.clone()).unwrap();
+            let flattened: Flattened = serde_json::from_value(message).unwrap();
+            let expected: NumberOrString = serde_json::from_value(case.id).unwrap();
+            assert_eq!(untagged, expected, "{}: untagged", case.name);
+            assert_eq!(flattened.id, expected, "{}: flattened", case.name);
+        }
+        for case in fixtures("rejected") {
+            let message = serde_json::json!({ "id": case.id, "method": "ping" });
+            let error = serde_json::from_value::<Flattened>(message).err();
+            assert_eq!(
+                error.map(|error| error.to_string()).as_deref(),
+                case.error.as_deref(),
+                "{}: flattened",
+                case.name
+            );
         }
     }
 }

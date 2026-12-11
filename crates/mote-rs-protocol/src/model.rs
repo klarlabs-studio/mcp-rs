@@ -350,6 +350,8 @@ impl std::fmt::Display for NumberOrString {
     }
 }
 
+// The wire form is implemented by the independently designed, MIT-licensed
+// `request_id_codec` (issue #6, slice 1). See docs/independent/0001-request-id-codec.md.
 impl Serialize for NumberOrString {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -365,6 +367,57 @@ impl<'de> Deserialize<'de> for NumberOrString {
         D: serde::Deserializer<'de>,
     {
         request_id_codec::deserialize(deserializer)
+    }
+}
+
+/// The inherited (rmcp-derived) request-id wire impls, kept as a test-only
+/// equivalence oracle until the slice-1 deletion step. Not used at runtime.
+#[cfg(test)]
+pub(crate) mod inherited_request_id {
+    use serde::{Deserialize, Serialize};
+    use serde_json::Value;
+
+    use super::NumberOrString;
+
+    pub(crate) struct Inherited(pub(crate) NumberOrString);
+
+    impl Serialize for Inherited {
+        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+        where
+            S: serde::Serializer,
+        {
+            match &self.0 {
+                NumberOrString::Number(n) => n.serialize(serializer),
+                NumberOrString::String(s) => s.serialize(serializer),
+            }
+        }
+    }
+
+    impl<'de> Deserialize<'de> for Inherited {
+        fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            let value: Value = Deserialize::deserialize(deserializer)?;
+            match value {
+                Value::Number(n) => {
+                    if let Some(i) = n.as_i64() {
+                        Ok(Inherited(NumberOrString::Number(i)))
+                    } else if let Some(u) = n.as_u64() {
+                        // Handle large unsigned numbers that fit in i64
+                        if u <= i64::MAX as u64 {
+                            Ok(Inherited(NumberOrString::Number(u as i64)))
+                        } else {
+                            Err(serde::de::Error::custom("Number too large for i64"))
+                        }
+                    } else {
+                        Err(serde::de::Error::custom("Expected an integer"))
+                    }
+                }
+                Value::String(s) => Ok(Inherited(NumberOrString::String(s.into()))),
+                _ => Err(serde::de::Error::custom("Expect number or string")),
+            }
+        }
     }
 }
 

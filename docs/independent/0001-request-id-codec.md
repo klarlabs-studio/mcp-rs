@@ -132,3 +132,11 @@ passed. Pinned Go interoperability at 52fa574 passed all 19 checks;
 other independent SDKs and hosted platform/feature/package matrices were not
 rerun in this local review. The license
 notices on the remaining inherited model code are unchanged.
+
+Reconciliation decision: concurrent session commit 6bffe64 independently
+implements the same delegation and retains the inherited codec as a test-only
+oracle while extending wire/error coverage. Preserve those tests and the
+oracle until the separately reviewed deletion step. It has no runtime role.
+This avoids the self-comparison issue in the first integration candidate.
+Prior local regression and Go results apply to the previous candidate;
+the reconciled revision requires its own final gates.
