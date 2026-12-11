@@ -1,0 +1,25 @@
+{
+  "_comment": "Framework-owned wire fixtures for the JSON-RPC request id (MCP 2026-07-28 base protocol: 'Requests MUST include a string or integer ID'; 'the ID MUST NOT be null'; JSON-RPC 2.0 section 4: 'Numbers SHOULD NOT contain fractional parts'). Each rejected case pins the exact error the codec reports. Written by mote-rs from the specification text; not copied from rmcp. MIT, see ../../../../LICENSE.",
+  "valid": [
+    { "name": "integer zero", "id": 0, "kind": "number" },
+    { "name": "small positive integer", "id": 1, "kind": "number" },
+    { "name": "negative integer", "id": -7, "kind": "number" },
+    { "name": "largest signed 64-bit integer", "id": 9223372036854775807, "kind": "number" },
+    { "name": "smallest signed 64-bit integer", "id": -9223372036854775808, "kind": "number" },
+    { "name": "plain string", "id": "req-1", "kind": "string" },
+    { "name": "empty string", "id": "", "kind": "string" },
+    { "name": "digits stay a string", "id": "42", "kind": "string" },
+    { "name": "uuid string", "id": "7f1d2c9e-4b1a-4f6e-9a0b-3c5d7e9f1a2b", "kind": "string" },
+    { "name": "non-ascii string", "id": "anfrage-ü-東京", "kind": "string" },
+    { "name": "string with json escapes", "id": "line\n\"quoted\"\\tab\t", "kind": "string" }
+  ],
+  "rejected": [
+    { "name": "null id", "id": null, "error": "invalid type: null, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "fractional number", "id": 1.5, "error": "invalid type: floating point `1.5`, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "integral float", "id": 2.0, "error": "invalid type: floating point `2.0`, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "integer above signed 64-bit range", "id": 9223372036854775808, "error": "invalid value: integer `9223372036854775808`, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "boolean", "id": true, "error": "invalid type: boolean `true`, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "array", "id": [1], "error": "invalid type: sequence, expected a JSON-RPC request id: a string or a signed 64-bit integer" },
+    { "name": "object", "id": { "id": 1 }, "error": "invalid type: map, expected a JSON-RPC request id: a string or a signed 64-bit integer" }
+  ]
+}

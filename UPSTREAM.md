@@ -55,3 +55,14 @@ regression suite and new modern-lifecycle tests.
 The framework's own code remains MIT licensed. Original protocol documentation
 retains upstream attribution and licensing; the source fork does not change those
 terms. No endorsement by the upstream project is implied.
+
+## Independent replacements (issue #6)
+
+Inherited units are replaced one at a time with independently designed code,
+written from the MCP specification and the existing public contract rather than
+from rmcp. Each replacement is staged beside the inherited code and swapped in
+only after documented equivalence criteria pass. Until then the inherited code
+and its license notice stay in place.
+
+- Slice 1, JSON-RPC request-id wire codec:
+  `crates/mote-rs-protocol/src/model/request_id_codec.rs` (MIT, integrated for request-ID serialization). See `docs/independent/0001-request-id-codec.md`.
