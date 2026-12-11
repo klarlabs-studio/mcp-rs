@@ -3,7 +3,7 @@
 - Issue: #6 (replace the inherited rmcp engine with an independent implementation), plan steps 2 and 3
 - Base: `d69ee56` (main)
 - Status: integration candidate. The independent codec delegates the public
-  wire representation; workspace and external interoperability gates remain.
+  wire representation; workspace and pinned Go interoperability gates pass.
 - License of the new files: MIT, owned by mote-rs
 
 ## Scope
@@ -124,9 +124,11 @@ derived code remains in that file.
 
 Post-swap protocol suite: 62 passed, zero failed. The comparative unit test
 now checks delegation only; the independent pre-swap evidence remains at
-c7a6dbe. Full workspace and external interoperability remain separate gates.
+c7a6dbe. Full workspace and pinned Go interoperability are verified separately below.
 
 Review on Dec 11: all-feature workspace regression 436 passed, zero failed;
 both strict Clippy configurations, rustfmt and compatibility-shim forwarding
-passed. Pinned Go interoperability is being verified separately. The license
+passed. Pinned Go interoperability at 52fa574 passed all 19 checks;
+other independent SDKs and hosted platform/feature/package matrices were not
+rerun in this local review. The license
 notices on the remaining inherited model code are unchanged.
