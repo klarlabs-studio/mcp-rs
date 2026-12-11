@@ -65,5 +65,4 @@ only after documented equivalence criteria pass. Until then the inherited code
 and its license notice stay in place.
 
 - Slice 1, JSON-RPC request-id wire codec:
-  `crates/mote-rs-protocol/src/model/request_id_codec.rs` (MIT, staged, not yet
-  in use). See `docs/independent/0001-request-id-codec.md`.
+  `crates/mote-rs-protocol/src/model/request_id_codec.rs` (MIT, integrated for request-ID serialization). See `docs/independent/0001-request-id-codec.md`.

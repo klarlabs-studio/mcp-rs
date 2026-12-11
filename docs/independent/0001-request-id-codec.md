@@ -2,8 +2,8 @@
 
 - Issue: #6 (replace the inherited rmcp engine with an independent implementation), plan steps 2 and 3
 - Base: `d69ee56` (main)
-- Status: staged. The independent codec exists and is proven equivalent on the
-  fixture set. The inherited impls stay in place and remain the ones in use.
+- Status: integration candidate. The independent codec delegates the public
+  wire representation; workspace and external interoperability gates remain.
 - License of the new files: MIT, owned by mote-rs
 
 ## Scope
@@ -97,9 +97,13 @@ Run on darwin with the `client` and `server` features:
 - Mutation check: making `visit_u64` wrap instead of reject failed E1 and the
   rejection test, so the equivalence test detects a real divergence.
 
-## Next step (not in this slice)
+## Integration decision
 
-Swap the inherited `impl Serialize/Deserialize for NumberOrString` in `model.rs`
+The pre-swap baseline at c7a6dbe independently passed eight targeted tests.
+Following review, the integration delegates just the public wire codec and
+keeps the type, helpers, schema, and existing file-level attribution intact.
+
+The original plan was to swap the inherited `impl Serialize/Deserialize for NumberOrString` in `model.rs`
 to delegate to `request_id_codec`. Then remove the `dead_code` expectation and
 re-run E5 and E6, including the root `mote-rs` workspace tests and the
 interoperability reports. Only after that swap may the inherited code for this
@@ -117,3 +121,12 @@ derived code remains in that file.
 - Independent SDK cross-checks (the Go Mote reference and the official SDKs) were
   not run for this slice. The ids here are plain JSON values, which those
   harnesses already exchange in the existing interoperability reports.
+
+Post-swap protocol suite: 62 passed, zero failed. The comparative unit test
+now checks delegation only; the independent pre-swap evidence remains at
+c7a6dbe. Full workspace and external interoperability remain separate gates.
+
+Review on Dec 11: all-feature workspace regression 436 passed, zero failed;
+both strict Clippy configurations, rustfmt and compatibility-shim forwarding
+passed. Pinned Go interoperability is being verified separately. The license
+notices on the remaining inherited model code are unchanged.

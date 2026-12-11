@@ -355,10 +355,7 @@ impl Serialize for NumberOrString {
     where
         S: serde::Serializer,
     {
-        match self {
-            NumberOrString::Number(n) => n.serialize(serializer),
-            NumberOrString::String(s) => s.serialize(serializer),
-        }
+        request_id_codec::serialize(self, serializer)
     }
 }
 
@@ -367,25 +364,7 @@ impl<'de> Deserialize<'de> for NumberOrString {
     where
         D: serde::Deserializer<'de>,
     {
-        let value: Value = Deserialize::deserialize(deserializer)?;
-        match value {
-            Value::Number(n) => {
-                if let Some(i) = n.as_i64() {
-                    Ok(NumberOrString::Number(i))
-                } else if let Some(u) = n.as_u64() {
-                    // Handle large unsigned numbers that fit in i64
-                    if u <= i64::MAX as u64 {
-                        Ok(NumberOrString::Number(u as i64))
-                    } else {
-                        Err(serde::de::Error::custom("Number too large for i64"))
-                    }
-                } else {
-                    Err(serde::de::Error::custom("Expected an integer"))
-                }
-            }
-            Value::String(s) => Ok(NumberOrString::String(s.into())),
-            _ => Err(serde::de::Error::custom("Expect number or string")),
-        }
+        request_id_codec::deserialize(deserializer)
     }
 }
 

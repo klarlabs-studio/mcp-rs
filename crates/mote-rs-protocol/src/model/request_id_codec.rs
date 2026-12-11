@@ -13,11 +13,7 @@
 // - reject: null, any number with a fractional or exponent form, integers
 //   outside the signed 64-bit range, booleans, arrays and objects.
 //
-// Until the swap, nothing outside the tests calls this module.
-#![cfg_attr(
-    not(test),
-    expect(dead_code, reason = "staged until equivalence is proven")
-)]
+// NumberOrString delegates its wire representation to this module.
 
 use std::fmt;
 
@@ -139,19 +135,19 @@ mod tests {
         }
     }
 
-    /// Equivalence criterion E1-E3 (see docs/independent/0001-request-id-codec.md):
-    /// the independent codec and the inherited impls agree on every fixture,
-    /// for decode outcome, decoded value and encoded bytes.
+    /// After integration, this verifies the public type delegates to the
+    /// independently implemented codec. Pre-swap equivalence evidence is
+    /// recorded at c7a6dbe; this is not an independent comparison anymore.
     #[test]
-    fn independent_codec_matches_inherited_impls() {
+    fn public_type_matches_codec() {
         for (name, id, _) in fixtures("valid").into_iter().chain(fixtures("rejected")) {
             let text = fixture_text(&id);
-            let inherited = serde_json::from_str::<NumberOrString>(&text).ok();
+            let public = serde_json::from_str::<NumberOrString>(&text).ok();
             let independent = serde_json::from_str::<Independent>(&text)
                 .ok()
                 .map(|id| id.0);
-            assert_eq!(independent, inherited, "{name}: decode outcome");
-            if let Some(value) = inherited {
+            assert_eq!(independent, public, "{name}: decode outcome");
+            if let Some(value) = public {
                 assert_eq!(
                     serde_json::to_string(&Independent(value.clone())).unwrap(),
                     serde_json::to_string(&value).unwrap(),
@@ -176,8 +172,8 @@ mod tests {
         for (name, id, _) in fixtures("valid") {
             let message = serde_json::json!({ "id": id });
             let Wrapper::Id { id: decoded } = serde_json::from_value(message).unwrap();
-            let inherited: NumberOrString = serde_json::from_value(id).unwrap();
-            assert_eq!(decoded, inherited, "{name}");
+            let public: NumberOrString = serde_json::from_value(id).unwrap();
+            assert_eq!(decoded, public, "{name}");
         }
     }
 }
